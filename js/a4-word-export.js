@@ -328,14 +328,16 @@ export async function downloadA4WordDocument(container, fileName) {
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export async function downloadA4PdfDocument(container, fileName) {
+export async function createA4PdfBlob(container, fileName) {
     const source = typeof container === 'string' ? document.getElementById(container) : container;
     if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
     await ensureHtml2Pdf();
 
     const moduleRoot = source.closest('.module-container');
-    const page = (moduleRoot || source).cloneNode(true);
-    copyFormControlValues(moduleRoot || source, page);
+    const documentClone = source.cloneNode(true);
+    copyFormControlValues(source, documentClone);
+    const page = moduleRoot && moduleRoot !== source ? moduleRoot.cloneNode(false) : documentClone;
+    if (page !== documentClone) page.appendChild(documentClone);
     page.querySelectorAll('script, .no-print, button').forEach(element => element.remove());
     replaceFormControls(page);
     await embedImages(page);
@@ -354,7 +356,7 @@ export async function downloadA4PdfDocument(container, fileName) {
     });
     const exportId = `a4-pdf-export-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     page.dataset.a4PdfExportId = exportId;
-    const canvas = moduleRoot ? page.querySelector('.a4-canvas') : page;
+    const canvas = documentClone;
     if (!(canvas instanceof HTMLElement)) throw new Error('The A4 page is not available.');
     Object.assign(canvas.style, {
         width: '210mm',
@@ -368,7 +370,10 @@ export async function downloadA4PdfDocument(container, fileName) {
     });
     document.body.appendChild(page);
     try {
-        await window.html2pdf().set({
+        await document.fonts?.ready;
+        await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode?.().catch(() => {})));
+        if (canvas.scrollHeight > canvas.clientHeight + 2 || canvas.scrollWidth > canvas.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
+        return await window.html2pdf().set({
             margin: 0,
             filename: `${safeFileName(fileName).replace(/\.pdf$/i, '')}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
@@ -384,14 +389,26 @@ export async function downloadA4PdfDocument(container, fileName) {
                 windowWidth: 794,
                 windowHeight: 1123,
                 width: 794,
-                height: 1122,
+                height: 1123,
                 scrollX: 0,
                 scrollY: 0
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: [] }
-        }).from(page).save();
+        }).from(canvas).outputPdf('blob');
     } finally {
         page.remove();
     }
+}
+
+export async function downloadA4PdfDocument(container, fileName) {
+    const blob = await createA4PdfBlob(container, fileName);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = safeFileName(fileName).replace(/\\.pdf$/i, '') + '.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
