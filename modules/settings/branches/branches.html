@@ -29,8 +29,8 @@
         <div class="branch-form-heading">
             <h3>Branch Details</h3>
             <!-- SECURITY: Hidden for non-admins -->
-            <button type="button" class="icon-btn" id="editBranchBtnForm" onclick="window.toggleEditMode(true)" title="Edit Branch">
-                <span class="material-symbols-rounded" style="font-size: 18px;">edit</span>
+            <button type="button" class="icon-btn" id="editBranchBtnForm" onclick="window.addBranch()" title="Add Branch" aria-label="Add Branch">
+                <span class="material-symbols-rounded" style="font-size: 18px;">add</span>
             </button>
         </div>
 
@@ -78,7 +78,7 @@
 
             <div id="save-actions" style="display: none; margin-top: 24px; text-align: right;">
                 <button type="button" class="btn-outline" onclick="window.toggleEditMode(false)" style="margin-right: 12px;">Cancel</button>
-                <button type="button" class="btn-primary" id="saveBranchBtn" onclick="window.saveBranch()">Save Updates</button>
+                <button type="button" class="btn-primary" id="saveBranchBtn" onclick="window.saveBranch()">Save Branch</button>
             </div>
         </form>
     </div>
