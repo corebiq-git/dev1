@@ -967,6 +967,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         // --- 6. CRUD OPERATIONS ---
         window.saveAttendance = async function() {
             const saveBtn = document.getElementById('saveAttBtn');
+            if (saveBtn.disabled) return;
             const docId = document.getElementById('attDocId').value;
             
             const date = document.getElementById('attDate').value;
@@ -1012,11 +1013,23 @@ import { auth, db } from "../../../js/firebase-config.js";
 
                 window.closeAttModal();
                 invalidateAttendanceMonthCache();
-                await Promise.all([window.loadAttendanceLog(), window.generateMonthlyReport()]);
+                const successMessage = docId ? 'Attendance updated successfully!' : 'Attendance saved successfully!';
+                if (window.careNotice) void window.careNotice(successMessage, 'success');
+                else alert(successMessage);
+                try {
+                    await Promise.all([window.loadAttendanceLog(), window.generateMonthlyReport()]);
+                } catch (refreshError) {
+                    console.error('Attendance saved but refresh failed:', refreshError);
+                    const message = 'Attendance was saved. Refresh the page to view the updated records.';
+                    if (window.careNotice) void window.careNotice(message, 'warning');
+                    else alert(message);
+                }
 
             } catch (error) {
                 console.error("Firebase Save Error:", error);
-                alert("Failed to save. Check database rules.");
+                const message = "Failed to save attendance. Check database permissions and try again.";
+                if (window.careNotice) void window.careNotice(message, 'error');
+                else alert(message);
             } finally {
                 saveBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size: 18px;">how_to_reg</span> Save Attendance';
                 saveBtn.disabled = false;
