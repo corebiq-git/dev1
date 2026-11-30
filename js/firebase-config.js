@@ -4,13 +4,13 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.1/firebase
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAcO1L2Za7dzILxylmMkRTSx0FBVu_EEoM",
-  authDomain: "cmf001stra.firebaseapp.com",
-  projectId: "cmf001stra",
-  storageBucket: "cmf001stra.firebasestorage.app",
-  messagingSenderId: "763958641347",
-  appId: "1:763958641347:web:316876bc2340b26bd21876",
-  measurementId: "G-770FBR88LJ"
+  apiKey: "AIzaSyBO3mc3Bm0L63-ONHMDZr8r1G0JqRkjZS8",
+  authDomain: "dev-corebiq.firebaseapp.com",
+  projectId: "dev-corebiq",
+  storageBucket: "dev-corebiq.firebasestorage.app",
+  messagingSenderId: "542837307719",
+  appId: "1:542837307719:web:48e315f8af3c3c5723f462",
+  measurementId: "G-PSDHEP7HFB"
 };
 
 // Initialize Firebase only if it hasn't been initialized yet
