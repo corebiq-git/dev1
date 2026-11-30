@@ -77,3 +77,11 @@
             #upi-qr-module .action-buttons{grid-template-columns:1fr}
             #upi-qr-module .action-buttons .btn-whatsapp{grid-column:auto}
         }
+
+#upi-qr-module #qrEditor[hidden]{display:none!important}
+#upi-qr-module .qr-add{margin-left:auto;white-space:nowrap;border-radius:8px;background:#EEF0F4;color:#0B1F4B}
+#upi-qr-module .qr-list-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,150px);gap:8px;margin-bottom:12px}
+#upi-qr-module #qrSavedList{margin-bottom:16px;color:#64748B}
+#upi-qr-module .qr-saved-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #E2E8F0;color:#0B1F4B;overflow-wrap:anywhere}
+#upi-qr-module .qr-saved-row button{flex-shrink:0;border-radius:8px}
+#upi-qr-module .btn-primary,#upi-qr-module .btn-outline,#upi-qr-module .btn-whatsapp{border-radius:8px;box-shadow:none}
