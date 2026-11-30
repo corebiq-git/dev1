@@ -295,3 +295,16 @@
 #main-content .care-module-card :is(.care-module-add,.care-module-secondary):not(:disabled):hover {background:#E2E5E9!important;}
 @media(max-width:768px){#main-content .care-module-card h1{gap:8px;}#main-content .care-module-card .care-module-title-icon{width:22px;height:22px;flex-basis:22px;}#main-content .care-module-card .care-module-path{margin-top:3px;}}
 @media(max-width:360px){#main-content .care-module-card h1{gap:6px;}#main-content .care-module-card .care-module-title-icon{width:19px;height:19px;flex-basis:19px;}}
+
+/* Shared mobile search: clear is an inline icon, not a separate outlined action. */
+.care-mobile-search > button.care-mobile-clear {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    flex: 0 0 40px; width: 40px !important; min-width: 40px !important;
+    height: 40px !important; min-height: 40px !important;
+    padding: 0 !important; margin: 0 !important; border: 0 !important;
+    border-radius: 50% !important; background: transparent !important;
+    color: #64748B !important; box-shadow: none !important;
+}
+.care-mobile-search > button.care-mobile-clear svg {width:18px;height:18px;stroke:currentColor}
+.care-mobile-search > button.care-mobile-clear:hover {background:#E8EEF7!important}
+.care-mobile-search > input::-webkit-search-cancel-button {display:none}
