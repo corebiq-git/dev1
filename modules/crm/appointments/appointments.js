@@ -1,4 +1,4 @@
-import { readBranches } from '../../../js/firebase-reads.js';
+import { readBranches, readEmployees } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 function independentAppointmentDue(item) {
   if (['cancelled','canceled'].includes(String(item.status || '').trim().toLowerCase())) return 0;
@@ -295,7 +295,7 @@ window.loadBranchesForApt=async()=>{
 };
 window.loadTherapistsForApt=async()=>{
   const dl=document.getElementById('therapists-datalist');if(!dl)return;
-  try{let q=query(collection(db,'therapists'));if(window.currentUser&&window.currentUser.role!=='admin')q=query(collection(db,'therapists'),where('branch','==',window.currentUser.branch));const s=await getDocs(q);let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});dl.innerHTML=l.sort().map(x=>`<option value="${esc(x)}"></option>`).join('')}catch(e){console.error(e)}
+  try{const s=await readEmployees('therapists',!window.currentUser||window.currentUser.role==='admin',window.currentUser?.branch||'');let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});dl.innerHTML=l.sort().map(x=>`<option value="${esc(x)}"></option>`).join('')}catch(e){console.error(e)}
 };
 async function applyAppointmentClient(item){
   clearClientSearch();
