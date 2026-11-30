@@ -67,3 +67,18 @@ test('invalid transaction amounts denied',async()=>{
  await assertFails(updateDoc(doc(db,'transactions','t1'),{cashOut:-1}));
  await assertSucceeds(setDoc(doc(db,'transactions','valid-amount'),{branch:'A',type:'Receipt',cashIn:100.25,cashOut:0}));
 });
+
+test('transaction amount limits and branch update validation',async()=>{
+ const a=admin(), b=branch();
+ await assertFails(setDoc(doc(a,'transactions','over-limit'),{branch:'A',type:'Receipt',cashIn:90071992547410,cashOut:0}));
+ await assertFails(setDoc(doc(b,'transactions','branch-invalid-amount'),{branch:'A',type:'Payment',cashIn:0,cashOut:-100}));
+ await assertSucceeds(setDoc(doc(b,'transactions','branch-valid-amount'),{branch:'A',type:'Receipt',cashIn:25.50,cashOut:0}));
+ await assertFails(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashIn:'25.50'}));
+ await assertFails(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashOut:null}));
+ await assertSucceeds(updateDoc(doc(b,'transactions','branch-valid-amount'),{cashIn:30.25}));
+});
+test('transaction appointment link cannot be reassigned',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'transactions','apt-linked-test'),{branch:'A',linkedAptId:'apt1',cashIn:100,cashOut:0}));
+ await assertFails(updateDoc(doc(admin(),'transactions','apt-linked-test'),{linkedAptId:'apt2'}));
+ await assertFails(updateDoc(doc(branch(),'transactions','apt-linked-test'),{linkedAptId:''}));
+});
