@@ -160,12 +160,11 @@
                     <select id="editUserRole" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;" onchange="window.toggleBranchInput()">
                         <option value="user">Standard User</option>
                         <option value="admin">Admin</option>
-                        <option value="developer">Developer</option>
                     </select>
                 </div>
                 <div>
                     <label style="font-size: 12px; color: var(--text-muted); font-weight: bold;">Branch Assignment</label>
-                    <input type="text" id="editUserBranch" placeholder="e.g. Mahe" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+                    <select id="editUserBranch" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;"><option value="">Loading branches...</option></select>
                 </div>
             </div>
 
