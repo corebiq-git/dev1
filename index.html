@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Care | Clinic Management Dashboard</title>
+<meta name="application-name" content="Care">
+<meta name="theme-color" content="#f8f7f2">
+<link rel="icon" type="image/svg+xml" href="assets/header-square-logo.svg">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
+<link rel="stylesheet" href="css/corebiq.css">
+<link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/module-page.css">
+<link rel="stylesheet" href="css/care-dialogs.css">
+<link rel="stylesheet" href="css/care-loader.css">
+</head>
+
+<body>
+<div id="care-startup" class="care-startup">
+    <div class="care-loading" role="status" aria-label="Loading Care">
+        <img class="care-loading-icon" src="assets/trefoil-loader.svg" alt="" aria-hidden="true">
+    </div>
+    <div class="care-startup-retry" role="status" hidden>
+        <p>Care is taking longer than expected to open.</p>
+        <a href="./index.html">Try again</a>
+    </div>
+    <noscript><p>Enable JavaScript to open Care.</p><style>#care-startup .care-loading{display:none}</style></noscript>
+</div>
+<div id="app-container">
+
+    <div id="sidebar-container"></div>
+    <div id="mobile-nav-backdrop" onclick="window.toggleMobileNavigationMenu(false)" aria-hidden="true"></div>
+
+    <div class="main-wrapper">
+        <div id="header-container"></div>
+
+        <main id="main-content">
+
+            <div id="view-dashboard" class="view-section"></div>
+
+            <!-- Dynamically loaded application modules -->
+            <div id="view-patients" class="view-section"></div>
+            <div id="view-corebiq-ai" class="view-section"></div>
+            <div id="view-contacts" class="view-section"></div>
+            <div id="view-appointments" class="view-section"></div>
+            <div id="view-public-booking" class="view-section">
+                <iframe
+                    src="modules/crm/public-booking/public-booking.html"
+                    title="Public appointment booking page"
+                    style="display:block;width:100%;height:calc(100vh - 112px);min-height:640px;border:0;border-radius:16px;background:#f7f7fb"
+                ></iframe>
+            </div>
+            <div id="view-email" class="view-section">
+                <section class="email-module-container" aria-label="Email">
+                    <div class="email-module-toolbar">
+                        <div>
+                            <h1>Email</h1>
+                            <p>If Gmail does not load here, open it in a new tab.</p>
+                        </div>
+                        <a href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">
+                            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                            Open Gmail
+                        </a>
+                    </div>
+                    <iframe
+                        src="https://mail.google.com/"
+                        title="Gmail"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                </section>
+            </div>
+            <div id="view-my-tasks" class="view-section"></div>
+            <div id="view-invoice" class="view-section">
+                <iframe
+                    id="invoice-frame"
+                    src="modules/templates/template-invoice/template-invoice.html"
+                    title="Appointment invoice template"
+                    onload="this.dataset.ready='true';window.dispatchInvoicePayload?.()"
+                ></iframe>
+            </div>
+            <div id="view-transaction" class="view-section"></div>
+            <div id="view-razorpay" class="view-section"></div>
+            <div id="view-cash-ledger" class="view-section"></div>
+            <div id="view-bank-ledger" class="view-section"></div>
+            <div id="view-ledgers" class="view-section"></div>
+            <div id="view-ledger-master" class="view-section"></div>
+            <div id="view-branches" class="view-section"></div>
+            <div id="view-therapist" class="view-section"></div>
+            <div id="view-calender" class="view-section"></div>
+            <div id="view-staff" class="view-section"></div>
+            <div id="view-attendance" class="view-section"></div>
+            <div id="view-payroll" class="view-section"></div>
+            <div id="view-users" class="view-section"></div>
+            <div id="view-developer" class="view-section"></div>
+            <div id="view-clinic-details" class="view-section"></div>
+            <div id="view-company" class="view-section"></div>
+            <div id="view-letterhead" class="view-section"></div>
+            <div id="view-bank-card" class="view-section"></div>
+            <div id="view-report" class="view-section"></div>
+            <div id="view-payroll-template" class="view-section"></div>
+            <div id="view-seal" class="view-section"></div>
+            <div id="view-qr" class="view-section"></div>
+            <div id="view-updates" class="view-section"></div>
+            <div id="view-licenceinfo" class="view-section"></div>
+            <div id="view-aboutapp" class="view-section"></div>
+            <div id="view-privacy" class="view-section"></div>
+            <div id="view-backup" class="view-section"></div>
+            <div id="view-calc" class="view-section"></div>
+
+        </main>
+
+        <div id="bottomnav-container"></div>
+    </div>
+
+    <!-- Calculator popup -->
+    <div id="calc-popup-container">
+        <div id="calc-popup-header">
+            <span style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px">
+                <span class="material-symbols-rounded" style="font-size:20px;color:var(--primary)">calculate</span>
+                Calculator
+            </span>
+            <span class="material-symbols-rounded"
+                  style="cursor:pointer;font-size:20px"
+                  onclick="window.toggleCalculator()">close</span>
+        </div>
+
+        <div id="calc-popup-content"
+             style="flex:1;padding:0;overflow-y:auto;overflow-x:hidden;height:100%">
+        </div>
+    </div>
+
+</div>
+
+<!-- Load scoped form overrides after the module styles inside the app. -->
+<link rel="stylesheet" href="components/form-view.css">
+<script src="js/care-dialogs.js"></script>
+<script src="js/care-loader.js"></script>
+<script type="module" src="js/index.js"></script>
+
+<style>
+#care-install-card{position:fixed;inset:auto 16px calc(80px + env(safe-area-inset-bottom,0px)) 16px;margin:0 auto;max-width:380px;width:auto;box-sizing:border-box;background:#fff;color:#243247;border:1px solid #dce3eb;border-radius:16px;padding:18px;box-shadow:0 12px 40px #172b4d30;z-index:10000;font:14px Inter,system-ui,sans-serif}
+#care-install-card[hidden]{display:none}
+#care-install-card .install-head,#care-install-card .install-actions{display:flex;align-items:center;gap:12px}
+#care-install-card .install-head img{width:48px;height:48px;border-radius:10px}
+#care-install-card .install-actions button{flex:1;min-height:44px;border:1px solid #205da8;border-radius:6px;background:white;color:#205da8;font:inherit;cursor:pointer}
+#care-install-card #care-install-confirm{background:#205da8;color:white}
+#care-install-card p{margin:12px 0;line-height:1.5}
+</style>
+<section id="care-install-card" hidden role="region" aria-label="Install Stracare app">
+<div class="install-head"><img src="assets/app-icon.png" alt=""><div><strong>Install Stracare</strong><div style="color:#64748b;font-size:12px">Powered by COREBIQ</div></div></div>
+<p id="care-install-description">Install the app for quick access from your home screen.</p>
+<div class="install-actions"><button type="button" id="care-install-dismiss">Not now</button><button type="button" id="care-install-confirm">Install App</button></div>
+</section>
+<script>
+(()=>{
+ let deferred=null;
+ const card=document.getElementById('care-install-card'),confirm=document.getElementById('care-install-confirm'),description=document.getElementById('care-install-description');
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let dismissed=false;
+ try{dismissed=sessionStorage.getItem('care-install-dismissed')==='1'}catch{}
+ const hide=()=>{card.hidden=true};
+ const show=()=>{if(!standalone()&&!dismissed)card.hidden=false};
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferred=event;show()});
+ window.addEventListener('appinstalled',()=>{deferred=null;hide()});
+ document.getElementById('care-install-dismiss').onclick=()=>{dismissed=true;try{sessionStorage.setItem('care-install-dismissed','1')}catch{}hide()};
+ confirm.onclick=async()=>{
+ if(!deferred){description.textContent='Open your browser menu and choose Add to Home Screen or Install app, if available.';return}
+ const prompt=deferred;deferred=null;confirm.disabled=true;
+ try{await prompt.prompt();await prompt.userChoice;hide()}catch{description.textContent='Use your browser menu to install the app.'}finally{confirm.disabled=false}
+ };
+ if(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!standalone()){confirm.textContent='How to install';confirm.onclick=()=>{description.textContent='In Safari, tap Share, then Add to Home Screen.'};show()}
+})();
+</script>
+</body>
+</html>
