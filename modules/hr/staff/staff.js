@@ -1,3 +1,4 @@
+import { readBranches } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -24,7 +25,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             }
 
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 if (!isCurrent()) return;
                 let branchList = [];
                 
