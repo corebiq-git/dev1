@@ -600,17 +600,37 @@
             height: 34px;
         }
     }
-    #sidebar-nav .nav-link[aria-current="page"],
+    /* Shared sidebar state palette for every module. */
+    #sidebar-nav > .nav-link:hover,
+    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger:hover {
+        background: #E8EEF7;
+        color: #0B1F4B;
+    }
+    #sidebar-nav > .nav-link:is(.active, [aria-current="page"]),
     #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"],
     #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger {
-        background: var(--care-icon-surface);
-        color: var(--care-charcoal);
+        background: #0B1F4B;
+        color: #FFFFFF;
         box-shadow: none;
     }
-
-    #sidebar-nav .nav-link[aria-current="page"] .material-symbols-rounded {
+    #sidebar-nav > .sidebar-nav-group > .sidebar-nav-trigger[aria-expanded="true"] .material-symbols-rounded,
+    #sidebar-nav > .sidebar-nav-group:has(.nav-link[aria-current="page"]) > .sidebar-nav-trigger .material-symbols-rounded,
+    #sidebar-nav > .nav-link[aria-current="page"] .material-symbols-rounded {
+        color: #FFFFFF !important;
         background: transparent;
-        color: var(--care-charcoal);
+    }
+    #sidebar-nav .sidebar-nav-content .nav-link:is(.active, [aria-current="page"]) {
+        background: #EEF0F4;
+        color: #0B1F4B;
+        box-shadow: none;
+    }
+    #sidebar-nav .sidebar-nav-content .nav-link:hover {
+        background: #E8EEF7;
+        color: #0B1F4B;
+    }
+    #sidebar-nav .sidebar-nav-content .nav-link[aria-current="page"] .material-symbols-rounded {
+        color: #64748B !important;
+        background: transparent;
     }
 
     #sidebar-nav > .nav-link,
