@@ -1,7 +1,8 @@
-import { db } from "../../../js/firebase-config.js";
+import { db, app } from "../../../js/firebase-config.js";
         import { collection, getDocs, updateDoc, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-        import { reserveNextDocumentIds } from '../../../js/document-ids.js';
+        import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
+        const createLicensedBranch = httpsCallable(getFunctions(app,'us-central1'),'createLicensedBranch');
         window.branchDataCache = {};
 
         // --- 0. CHECK SECURITY (RBAC) ---
@@ -163,7 +164,7 @@ import { db } from "../../../js/firebase-config.js";
             saveBtn.disabled = true;
 
             try {
-            if (creating) [docId] = await reserveNextDocumentIds(db, 'branches', 'BRN', 1, true);
+
             const payload = {
                 id: docId,
                 branchId: docId,
@@ -175,13 +176,8 @@ import { db } from "../../../js/firebase-config.js";
                 updatedAt: new Date()
             };
 
-                const ref = doc(db, 'branches', docId);
-                if (creating) {
-                    await runTransaction(db, async transaction => {
-                        if ((await transaction.get(ref)).exists()) throw new Error('Branch ID already exists.');
-                        transaction.set(ref, {...payload, createdAt: serverTimestamp()});
-                    });
-                } else await updateDoc(ref, payload);
+                if (creating) await createLicensedBranch({name,address,contact,email,mapLink});
+                else await updateDoc(doc(db,'branches',docId), payload);
                 alert(creating ? 'Branch created successfully!' : 'Branch updated successfully!');
 
                 window.toggleEditMode(false);
