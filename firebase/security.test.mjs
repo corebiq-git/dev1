@@ -40,3 +40,21 @@ test('transaction master reassignment denied',async()=>{
 });
 test('anonymous transaction writes denied',async()=>assertFails(setDoc(doc(env.unauthenticatedContext().firestore(),'transactions','anon'),{branch:'A',cashIn:100})));
 test('branch cannot move transaction across branches',async()=>assertFails(updateDoc(doc(branch(),'transactions','t1'),{branch:'B'})));
+
+test('branch cannot create transaction for another branch',async()=>{
+ await assertFails(setDoc(doc(branch(),'transactions','cross-branch'),{branch:'B',type:'Receipt',cashIn:100,cashOut:0}));
+});
+test('branch cannot read another branch transaction',async()=>{
+ await env.withSecurityRulesDisabled(async ctx=>setDoc(doc(ctx.firestore(),'transactions','branch-b'),{branch:'B',type:'Receipt',cashIn:100,cashOut:0}));
+ await assertFails(getDoc(doc(branch(),'transactions','branch-b')));
+ await assertSucceeds(getDoc(doc(admin(),'transactions','branch-b')));
+});
+test('branch cannot delete transactions',async()=>{
+ await assertFails(deleteDoc(doc(branch(),'transactions','t1')));
+});
+test('administrator cannot delete payroll linked transaction',async()=>{
+ await assertFails(deleteDoc(doc(admin(),'transactions','pay1')));
+});
+test('branch cannot forge payroll linked transaction',async()=>{
+ await assertFails(setDoc(doc(branch(),'transactions','forged-payroll'),{branch:'A',linkedPayrollId:'payroll1',type:'Payment',cashIn:0,cashOut:100}));
+});
