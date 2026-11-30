@@ -497,3 +497,11 @@
 #appointment-module .apt-mobile-finance.due > span:last-child {color:#B42332;font-weight:700;}
 #appointment-module .apt-mobile-detail.payment-excess > span:last-child,
 #appointment-module .apt-mobile-finance.excess > span:last-child {color:#245DA8;font-weight:700;}
+
+.apt-date-display{position:relative;display:block;min-width:0;width:100%}
+.apt-date-display>input[type=date]{width:100%;color:transparent!important;min-width:0}
+.apt-date-display>input[type=date]::-webkit-datetime-edit{color:transparent!important}
+.apt-date-display>input[type=date]::-webkit-calendar-picker-indicator{opacity:1}
+.apt-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font-size:13px;white-space:nowrap;overflow:hidden}
+.apt-date-display:focus-within>input[type=date],.apt-date-display:focus-within>input[type=date]::-webkit-datetime-edit{color:#334155!important}
+.apt-date-display:focus-within>.apt-date-text{visibility:hidden}
