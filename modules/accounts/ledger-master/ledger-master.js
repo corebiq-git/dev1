@@ -1,0 +1,12 @@
+import {auth,db} from '../../../js/firebase-config.js';
+import {collection,doc,getDoc,getDocs,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import {reserveNextDocumentIds} from '../../../js/document-ids.js';
+const root=document.getElementById('ledger-master-module'), el=id=>root.querySelector('#'+id);
+const status=message=>{el('lmStatus').textContent=message};
+const allowed=()=>auth.currentUser&&window.currentUser?.role==='admin';
+let version=0;
+async function load(){const v=++version,uid=auth.currentUser?.uid;el('lmList').replaceChildren();if(!allowed()){status('Administrator access required.');return;}try{const snap=await getDocs(collection(db,'ledger_masters'));if(v!==version||auth.currentUser?.uid!==uid)return;for(const item of snap.docs){const d=item.data();const row=document.createElement('div');row.className='lm-record';row.textContent=[item.id,d.name,d.sourceCollection,d.sourceId].join(' · ');el('lmList').append(row);}status(snap.empty?'No master records yet.':'');}catch(e){if(v===version&&auth.currentUser?.uid===uid)status(e.message);}}
+el('lmAdd').onclick=()=>{if(allowed())el('lmDialog').showModal();else status('Administrator access required.');};
+el('lmCancel').onclick=()=>el('lmDialog').close();
+el('lmForm').onsubmit=async event=>{event.preventDefault();if(!allowed()||el('lmSave').disabled)return;const sourceCollection=el('lmSource').value,sourceId=el('lmRef').value.trim(),name=el('lmName').value.trim();if(!sourceId||sourceId.includes('/')||!name)return;el('lmSave').disabled=true;try{const source=doc(db,sourceCollection,sourceId);if(!(await getDoc(source)).exists())throw Error('Source record not found.');const [id]=await reserveNextDocumentIds(db,'ledger_masters','LDM',1,true);const ref=doc(db,'ledger_masters',id);const key=doc(db,'ledger_master_links',encodeURIComponent(sourceCollection+':'+sourceId));await runTransaction(db,async tx=>{const [existing,link,record]=await Promise.all([tx.get(ref),tx.get(key),tx.get(source)]);if(existing.exists()||link.exists()||!record.exists())throw Error('Master already exists or source unavailable.');tx.set(ref,{name,sourceCollection,sourceId,createdAt:serverTimestamp()});tx.set(key,{masterId:id,sourceCollection,sourceId});});el('lmDialog').close();el('lmForm').reset();await load();status('Created '+id);}catch(e){status(e.message); }finally{el('lmSave').disabled=false;}};
+load();
