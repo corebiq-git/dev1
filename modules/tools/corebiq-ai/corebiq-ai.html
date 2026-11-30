@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care | BIQ AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
+<link rel="stylesheet" href="../../../css/corebiq.css">
+    <link rel="stylesheet" href="./corebiq-ai.css" data-module-style>
+</head>
+<body>
+<main class="module-container" id="corebiq-ai" data-care-page-heading>
+  
+
+  <section class="ai-shell" aria-labelledby="corebiqAiTitle">
+    <header class="ai-head">
+      <img class="ai-mark" src="../../../assets/biq-ai-logo.svg" width="176" height="176" alt="">
+      <div>
+        <h1 class="ai-title" id="corebiqAiTitle">BIQ AI</h1>
+        <p class="ai-subtitle">Patient insight assistant</p>
+      </div>
+    </header>
+    <div class="ai-intro">
+      <p>Look up a patient by name or mobile number to see appointment history, completed services, and outstanding balances.</p>
+    </div>
+
+    <div class="ai-search-wrap">
+      <form class="ai-search-card" id="aiSearchForm" autocomplete="off">
+        <div class="ai-search-inner">
+          <span class="material-symbols-rounded ai-search-icon" aria-hidden="true">search</span>
+          <input id="aiPatientSearch" type="search" placeholder="Search by name or 10-digit mobile" aria-label="Search patient by name or mobile" aria-autocomplete="list" aria-controls="aiSuggestions">
+          <button class="ai-search-button" id="aiSearchButton" type="submit"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>Find patient</button>
+        </div>
+      </form>
+      <div class="ai-suggestions" id="aiSuggestions" role="listbox" aria-label="Matching patients"></div>
+    </div>
+
+    <div class="ai-loading" id="aiLoading" role="status" hidden></div>
+    <div class="ai-error" id="aiError" role="alert" hidden></div>
+    <div class="ai-results" id="aiResults" hidden aria-live="polite"></div>
+  </section>
+  <script type="module" src="./corebiq-ai.js"></script>
+</main>
+</body>
+</html>
