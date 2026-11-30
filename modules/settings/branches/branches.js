@@ -6,9 +6,9 @@ import { db, app } from "../../../js/firebase-config.js";
         window.branchDataCache = {};
 
         // --- 0. CHECK SECURITY (RBAC) ---
-        if (window.currentUser && window.currentUser.role !== 'admin') {
+        {
             const editBtn = document.getElementById('editBranchBtnForm');
-            if (editBtn) editBtn.style.display = 'none';
+            if (editBtn) editBtn.hidden = window.currentUser?.role !== 'admin';
         }
 
         // --- 1. UI TOGGLES ---
@@ -37,6 +37,9 @@ import { db, app } from "../../../js/firebase-config.js";
             });
 
             saveActions.style.display = isEditing ? 'flex' : 'none';
+            const card = document.getElementById('branch-details-form').closest('.form-card');
+            card.hidden = !isEditing;
+            if(isEditing) card.scrollIntoView({block:'nearest'});
         }
 
         window.addBranch = function() {
@@ -119,7 +122,7 @@ import { db, app } from "../../../js/firebase-config.js";
 
         // --- 4. EDIT BRANCH ---
         window.editBranch = function(docId) {
-            if (window.currentUser && window.currentUser.role !== 'admin') return;
+            if (window.currentUser?.role !== 'admin') return;
 
             const data = window.branchDataCache[docId];
             if(!data) return;
