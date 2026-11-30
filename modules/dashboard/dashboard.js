@@ -1,4 +1,4 @@
-import { readBranches } from '../../js/firebase-reads.js';
+import { readBranches, readEmployees } from '../../js/firebase-reads.js';
 import { normalizePatientName } from '../../js/patient-search.mjs';
 import { db } from '../../js/firebase-config.js';
 import { reserveNextDocumentIds } from '../../js/document-ids.js';
@@ -178,16 +178,10 @@ window.loadDashboardEntryOptions = async function() {
     const branchesRequest = isAdmin
         ? readBranches()
         : Promise.resolve(null);
-    const staffQuery = isAdmin
-        ? collection(db, 'staff')
-        : query(collection(db, 'staff'), where('branch', '==', branch));
-    const therapistsQuery = isAdmin
-        ? collection(db, 'therapists')
-        : query(collection(db, 'therapists'), where('branch', '==', branch));
     const [branchesSnapshot, staffSnapshot, therapistsSnapshot] = await Promise.all([
         branchesRequest,
-        sharedDashboardRead('staff', () => getDocs(staffQuery)),
-        sharedDashboardRead('therapists', () => getDocs(therapistsQuery))
+        readEmployees('staff', isAdmin, branch),
+        readEmployees('therapists', isAdmin, branch)
     ]);
     const branches = isAdmin
         ? [...new Set(branchesSnapshot.docs.map(item => item.data().name).filter(Boolean))].sort()
