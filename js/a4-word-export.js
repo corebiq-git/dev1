@@ -331,7 +331,7 @@ export async function downloadA4WordDocument(container, fileName) {
 export async function createA4PdfBlob(container, fileName) {
     const source = typeof container === 'string' ? document.getElementById(container) : container;
     if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
-    await ensureHtml2Pdf();
+    await Promise.all([ensureHtml2Pdf(), ensureHtml2Canvas()]);
 
     const moduleRoot = source.closest('.module-container');
     const documentClone = source.cloneNode(true);
@@ -351,7 +351,10 @@ export async function createA4PdfBlob(container, fileName) {
         padding: '0',
         background: '#ffffff',
         zIndex: '2147483000',
-        visibility: 'hidden',
+        visibility: 'visible',
+        display: 'block',
+        opacity: '1',
+        transform: 'none',
         pointerEvents: 'none'
     });
     const exportId = `a4-pdf-export-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -373,6 +376,17 @@ export async function createA4PdfBlob(container, fileName) {
         await document.fonts?.ready;
         await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode?.().catch(() => {})));
         if (canvas.scrollHeight > canvas.clientHeight + 2 || canvas.scrollWidth > canvas.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
+        const rendered = await window.html2canvas(canvas, {
+            scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff',
+            windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0,
+            width: canvas.offsetWidth, height: canvas.offsetHeight
+        });
+        const pixels = rendered.getContext('2d').getImageData(0, 0, rendered.width, rendered.height).data;
+        let ink = false;
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i+3] > 0 && Math.min(pixels[i], pixels[i+1], pixels[i+2]) < 220) { ink = true; break; }
+        }
+        if (!ink) throw new Error('The document rendered blank. Please reopen the receipt and retry.');
         return await window.html2pdf().set({
             margin: 0,
             filename: `${safeFileName(fileName).replace(/\.pdf$/i, '')}.pdf`,
@@ -395,7 +409,7 @@ export async function createA4PdfBlob(container, fileName) {
             },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: [] }
-        }).from(canvas).outputPdf('blob');
+        }).from(rendered, 'canvas').outputPdf('blob');
     } finally {
         page.remove();
     }
@@ -406,7 +420,7 @@ export async function downloadA4PdfDocument(container, fileName) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = safeFileName(fileName).replace(/\\.pdf$/i, '') + '.pdf';
+    link.download = safeFileName(fileName).replace(/\.pdf$/i, '') + '.pdf';
     document.body.appendChild(link);
     link.click();
     link.remove();
