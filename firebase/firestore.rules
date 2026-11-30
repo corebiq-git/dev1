@@ -245,22 +245,31 @@ service cloud.firestore {
     }
 
     match /transactions/{transactionId} {
+      function validAmounts(data) {
+        return data.get('cashIn', 0) is number
+          && data.get('cashOut', 0) is number
+          && data.get('cashIn', 0) >= 0
+          && data.get('cashOut', 0) >= 0
+          && data.get('cashIn', 0) <= 90071992547409
+          && data.get('cashOut', 0) <= 90071992547409;
+      }
       allow get: if isAdmin() || (resource == null && isBranchUser()) || isUserBranch(resource.data.branch);
       allow list: if isAdmin() || isUserBranch(resource.data.branch);
-      allow create: if (isAdmin() || isUserBranch(request.resource.data.branch))
+      allow create: if validAmounts(request.resource.data) && (isAdmin() || isUserBranch(request.resource.data.branch))
         && !('linkedPayrollId' in request.resource.data);
-      allow create: if isAdmin() && 'linkedPayrollId' in request.resource.data
+      allow create: if validAmounts(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
         && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Approved'
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.paymentTransactionId == transactionId
         && request.resource.data.cashIn == 0
         && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
-      allow create: if isAdmin() && 'linkedPayrollId' in request.resource.data
+      allow create: if validAmounts(request.resource.data) && isAdmin() && 'linkedPayrollId' in request.resource.data
         && get(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Paid'
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.status == 'Reversed'
         && getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.reversalTransactionId == transactionId
         && request.resource.data.masterId == getAfter(/databases/$(database)/documents/payroll/$(request.resource.data.linkedPayrollId)).data.masterId;
-      allow update: if !('linkedPayrollId' in resource.data)
+      allow update: if (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cashIn','cashOut']) || validAmounts(request.resource.data))
+        && !('linkedPayrollId' in resource.data)
         && !('linkedPayrollId' in request.resource.data)
         && request.resource.data.get('linkedAptId', '') == resource.data.get('linkedAptId', '')
         && request.resource.data.get('masterId', '') == resource.data.get('masterId', '')
