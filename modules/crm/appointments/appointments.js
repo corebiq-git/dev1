@@ -354,7 +354,33 @@ window.resetAptForm=()=>{
   if(window.currentUser&&window.currentUser.role!=='admin')document.getElementById('aptBranch').value=window.currentUser.branch;
   window.calcBalance();
 };
-window.openAppointmentForm=()=>{closeTools();window.resetAptForm();document.getElementById('aptModal').classList.add('show');setTimeout(()=>document.getElementById('aptMobile').focus(),80)};
+let checkingAppointmentMasters = false;
+window.openAppointmentForm=async()=>{
+  if(checkingAppointmentMasters)return;
+  checkingAppointmentMasters=true;
+  closeTools();
+  try {
+    const profile=window.currentUser;
+    if(!profile)return;
+    const admin=profile.role==='admin';
+    const branches=await readBranches();
+    const available=branches.docs.some(d=>d.data().name && (admin||d.data().name===profile.branch));
+    const therapists=available ? await readEmployees('therapists',admin,profile.branch||'') : null;
+    const missing=!available ? {name:'branch',view:'view-branches'} : !therapists.docs.some(d=>String(d.data().name||'').trim()) ? {name:'therapist',view:'view-therapist'} : null;
+    if(missing){
+      if(admin && window.careConfirm){
+        const add=await window.careConfirm('No '+missing.name+' registered. Add one before creating an appointment.',{title:'Required master data',action:'Add '+missing.name});
+        if(add)await window.switchView(missing.view,null);
+      }else alert('No '+missing.name+' available for your account. Contact your administrator.');
+      return;
+    }
+    await Promise.all([window.loadBranchesForApt(),window.loadTherapistsForApt()]);
+    window.resetAptForm();
+    document.getElementById('aptModal').classList.add('show');
+    setTimeout(()=>document.getElementById('aptMobile').focus(),80);
+  }catch(error){console.error(error);alert('Unable to load appointment master data. Please try again.');}
+  finally{checkingAppointmentMasters=false;}
+};
 window.closeAppointmentForm=()=>{clearClientSearch();document.getElementById('aptModal').classList.remove('show')};
 
 window.publicBookingRequestsCache={};
