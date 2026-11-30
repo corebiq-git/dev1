@@ -90,3 +90,5 @@
 #upi-qr-module .qr-add-row .qr-add{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0B1F4B;color:#fff;border:0;border-radius:8px}
 #upi-qr-module .qr-saved-panel{border:1px solid #DCE3ED;border-radius:12px;background:#fff;padding:14px;margin:12px 0}
 #upi-qr-module .qr-saved-panel h3{font-size:15px;margin:0 0 12px;color:#334155}
+
+#upi-qr-module .qr-add-row:empty{display:none}
