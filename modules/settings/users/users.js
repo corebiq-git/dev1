@@ -1,8 +1,9 @@
 import { auth, db } from '../../../js/firebase-config.js';
-import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js';
 
-const moduleContainer = document.querySelector('.module-container');
+import { readBranches } from '../../../js/firebase-reads.js';
+const moduleContainer = document.getElementById('editUserRole')?.closest('.module-container');
 const functions = getFunctions(undefined, 'us-central1');
 const createManagedUser = httpsCallable(functions, 'createManagedUser');
 const updateManagedUser = httpsCallable(functions, 'updateManagedUser');
@@ -32,9 +33,20 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         if (text) void window.careNotice?.(text, isError ? 'warning' : 'success');
     }
 
+    let branchNames = [];
+    async function loadBranchOptions() {
+        try {
+            const snapshot = await readBranches();
+            branchNames = [...new Set(snapshot.docs.map(d=>d.data().name).filter(n=>typeof n==='string' && n.trim()))].sort((a,b)=>a.localeCompare(b));
+            branchInput.replaceChildren(new Option(branchNames.length ? 'Select branch' : 'No branches registered',''), new Option('All Branches','ALL'), ...branchNames.filter(n=>n!=='ALL').map(n=>new Option(n,n)));
+            window.toggleBranchInput();
+        } catch(error) { branchInput.replaceChildren(new Option('Unable to load branches',''),new Option('All Branches','ALL')); window.toggleBranchInput(); }
+    }
     window.toggleBranchInput = function() {
         const isBranchUser = roleInput.value === 'user';
-        const scope = roleInput.value === 'admin' ? 'ALL' : 'DEVELOPER';
+        const scope = 'ALL';
+        const allOption = [...branchInput.options].find(o=>o.value==='ALL');
+        if(allOption) allOption.disabled = isBranchUser;
         if (!isBranchUser) branchInput.value = scope;
         else if (['ALL', 'DEVELOPER'].includes(branchInput.value)) branchInput.value = '';
         branchInput.disabled = !isBranchUser;
@@ -62,7 +74,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         const tbody = document.getElementById('usersTableBody');
         tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">Loading users...</td></tr>';
         try {
-            const querySnapshot = await getDocs(collection(db, 'users'));
+            const querySnapshot = await getDocs(query(collection(db, 'users'), where('role','in',['admin','user'])));
             usersByEmail = new Map();
             querySnapshot.forEach(snapshot => usersByEmail.set(snapshot.id, snapshot.data()));
             if (querySnapshot.empty) {
@@ -82,7 +94,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                     <tr style="border-bottom: 1px solid var(--border);">
                         <td data-label="Email" style="padding: 12px; font-weight: bold;">${escapeHtml(data.phone || email)}</td>
                         <td data-label="Role" style="padding: 12px;"><span style="padding: 4px 8px; border-radius: 6px; font-size: 11px; text-transform: uppercase; font-weight: bold; ${badgeStyle}">${escapeHtml(data.role || 'user')}</span></td>
-                        <td data-label="Branch" style="padding: 12px; font-weight: 600;">${escapeHtml(data.branch || '-')}</td>
+                        <td data-label="Branch" style="padding: 12px; font-weight: 600;">${escapeHtml(data.role === 'admin' ? 'All Branches' : data.branch || '-')}</td>
                         <td data-label="Actions" class="users-actions-cell" style="padding: 12px; text-align: right;">
                             ${isSelf ? '<span style="color: var(--text-muted);">Signed-in account</span>' : `
                                 <div class="users-actions">
@@ -146,7 +158,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
             passwordInput.focus();
             return;
         }
-        if (!branch) {
+        if (!['admin','user'].includes(role) || !branch || (role==='user' && (!branchNames.includes(branch) || branch==='ALL'))) {
             showMessage('Branch assignment cannot be empty.', true);
             branchInput.focus();
             return;
@@ -201,5 +213,5 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     document.getElementById('clearUserBtn').addEventListener('click', window.clearUserForm);
 
     window.toggleBranchInput();
-    window.loadUsers();
+    loadBranchOptions().then(()=>window.loadUsers());
 }
