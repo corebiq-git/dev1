@@ -1,3 +1,4 @@
+import { readEmployees } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { chunkValues, legacyDateValues, normalizeDateKey } from "../../../js/date-utils.js";
@@ -201,18 +202,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                     branchesRequest = getDocs(query(collection(db, "branches"), orderBy("name")));
                 }
 
-                let tQuery = collection(db, "therapists");
-                let sQuery = collection(db, "staff");
-
-                if (!isAdmin) {
-                    tQuery = query(collection(db, "therapists"), where("branch", "==", currentUserBranch));
-                    sQuery = query(collection(db, "staff"), where("branch", "==", currentUserBranch));
-                }
-
                 const [bSnap, tSnap, sSnap] = await Promise.all([
                     branchesRequest,
-                    getDocs(tQuery),
-                    getDocs(sQuery)
+                    readEmployees('therapists', isAdmin, currentUserBranch),
+                    readEmployees('staff', isAdmin, currentUserBranch)
                 ]);
 
                 if (bSnap) {
