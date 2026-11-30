@@ -1,3 +1,4 @@
+import { normalizeDateKey } from '../../../js/date-utils.js';
 import { normalizePatientName } from '../../../js/patient-search.mjs';
 import { auth, db } from '../../../js/firebase-config.js'; 
         import { advanceDocumentIdCounter, DOCUMENT_ID_CONFIG } from '../../../js/document-ids.js';
@@ -68,7 +69,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                         if (val.seconds) {
                             val = new Date(val.seconds * 1000).toLocaleString();
                         } else {
-                            val = JSON.stringify(val).replace(/"/g, '""');
+                            val = JSON.stringify(val);
                         }
                     }
                     
@@ -131,7 +132,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+            window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
         }
 
         function selectedModuleCsvConfig() {
@@ -237,6 +238,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             reportButton.hidden = true;
             try {
                 ({ collectionName, config } = selectedModuleCsvConfig());
+                if (['branches','transactions','ledgers','ledger_categories'].includes(collectionName)) throw new Error('Use the dedicated module workflow to preserve licence limits and financial links.');
                 if (config.dedicatedImport) {
                     throw new Error('Import appointments from Appointments → More Actions → Import CSV so linked patient and transaction records are handled correctly.');
                 }
@@ -652,7 +654,10 @@ import { auth, db } from '../../../js/firebase-config.js';
             const fromDate = document.getElementById('exportFromDate').value;
             const toDate = document.getElementById('exportToDate').value;
 
-            if (!moduleName) return alert("Please select a module to export.");
+            if (!Object.hasOwn(MODULE_CSV_CONFIG,moduleName)) return alert("Please select a supported module.");
+            if (!auth.currentUser || !window.currentUser?.role) return alert("Your access profile is not ready.");
+            if (window.currentUser.role !== "admin" && !window.currentUser.branch) return alert("No assigned branch.");
+            if (fromDate && toDate && fromDate > toDate) return alert("Start date must be on or before end date.");
 
             btn.disabled = true;
             btn.innerHTML = `<span class="material-symbols-rounded" style="animation: spin 1s linear infinite;">sync</span> Exporting...`;
@@ -688,9 +693,9 @@ import { auth, db } from '../../../js/firebase-config.js';
                     dataArray = dataArray.filter(item => {
                         let itemDateStr = "";
                         // Determine which field holds the date based on common schemas
-                        if (item.date) itemDateStr = item.date;
+                        if (item.date) itemDateStr = normalizeDateKey(item.date);
                         else if (item.createdAt && item.createdAt.seconds) {
-                            itemDateStr = new Date(item.createdAt.seconds * 1000).toISOString().split('T')[0];
+                            itemDateStr = normalizeDateKey(new Date(item.createdAt.seconds * 1000));
                         }
 
                         if (!itemDateStr) return true; // If no date field exists, keep the record
@@ -721,6 +726,7 @@ import { auth, db } from '../../../js/firebase-config.js';
 
         // --- 2. FULL DATABASE BACKUP (JSON / ZIP) ---
         window.executeFullBackup = async function(format = 'json') {
+            if (!auth.currentUser || window.currentUser?.role !== 'admin') return alert('Administrator access required.');
             const jsonBtn = document.getElementById('backupBtn');
             const zipBtn = document.getElementById('backupZipBtn');
             const csvBtn = document.getElementById('backupCsvBtn');
@@ -927,6 +933,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                     recordsByCollection.set(collectionName, records);
                 }
 
+                if (['users','branches','appointments','transactions','ledgers','ledger_categories'].some(name=>recordsByCollection.get(name)?.length)) throw new Error('This archive contains protected identity, licence or financial records. A controlled server-side migration is required; no records have been imported.');
                 const total = [...recordsByCollection.values()].reduce((sum, records) => sum + records.length, 0);
                 let completed = 0;
                 for (const [collectionName, records] of recordsByCollection) {
