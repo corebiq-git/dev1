@@ -57,15 +57,8 @@ const statusElement = document.getElementById('status');
         }
 
         const createPdf = async () => {
-            if (typeof html2pdf === 'undefined') throw new Error('PDF download is unavailable. Check your internet connection or use Print and choose Save as PDF.');
-            const options = {
-                margin: 0,
-                filename: `receipt-${readField('receipt-number') || 'payment'}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-                jsPDF: { unit: 'in', format: [4, Math.max(5, document.getElementById('receipt').scrollHeight / 96 + 0.4)], orientation: 'portrait' }
-            };
-            return html2pdf().set(options).from(document.getElementById('receipt')).outputPdf('blob');
+            const { createA4PdfBlob } = await import('../../../js/a4-word-export.js');
+            return createA4PdfBlob(document.getElementById('receipt'), 'receipt-' + (readField('receipt-number') || 'payment'));
         };
         document.getElementById('download-button').addEventListener('click', async () => {
             try {
