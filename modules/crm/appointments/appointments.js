@@ -860,6 +860,7 @@ window.saveAppointment=async()=>{
   if(status==='Rescheduled'){if(!res)return alert('Please pick a new reschedule date.');notes=notes.replace(/\[Moved from: .*?\]/g,'').trim()+(notes.trim()?'\n':'')+`[Moved from: ${window.formatIndianDate(date)}]`;date=res}
   const payload={mobile:get('aptMobile'),name:get('aptName'),age:get('aptAge'),gender:get('aptGender'),category:get('aptCategory'),location:get('aptLocation'),patientNotes:get('aptPatientNotes'),branch:get('aptBranch'),date,time:appointmentTime,previousDate:get('aptPreviousDate'),previousTime:get('aptPreviousTime'),duration:get('aptDuration'),sessionsPerDay:get('aptSessionsPerDay'),therapist:get('aptTherapist'),status,fee,advance,balance:fee+prev-advance,prevDues:prev,notes,paymentMode:get('aptPaymentMode'),paymentReference:get('aptPaymentReference'),paymentRemarks:get('aptPaymentRemarks'),updatedAt:new Date()};
   btn.disabled=true;btn.textContent='Saving...';
+  let savedAppointmentId = null;
   try{
     const pdata={mobile:payload.mobile,name:payload.name,nameSearch:normalizePatientName(payload.name),age:payload.age,gender:payload.gender,category:payload.category,location:payload.location,notes:payload.patientNotes,branch:payload.branch};
     let appointmentId=id;
@@ -881,6 +882,8 @@ window.saveAppointment=async()=>{
       payload.createdAt=new Date();
       appointmentId=await createAppointmentIfMissing(payload);
     }
+    savedAppointmentId=appointmentId;
+    document.getElementById('aptDocId').value=appointmentId;
     const selectedPatientId=document.getElementById('aptPatientSearch').dataset.patientId;
     let patientId;
     if(selectedPatientId){
@@ -920,8 +923,8 @@ window.saveAppointment=async()=>{
       :e?.code==='permission-denied'
         ?'Firestore denied a patient, appointment, or transaction operation. Confirm the latest firestore.rules are deployed and your profile branch matches the appointment branch.'
         :e?.message||'An unexpected error occurred.';
-    alert(`Failed to save appointment: ${detail}`);
-  }finally{btn.disabled=false;btn.textContent=id?'Update Appointment':'Save Appointment'}
+    alert(savedAppointmentId ? `Appointment ${savedAppointmentId} was saved, but billing or follow-up processing could not be confirmed. Retry Update Appointment to reconcile the linked records. ${detail}` : `Failed to save appointment: ${detail}`);
+  }finally{btn.disabled=false;btn.textContent=(id||savedAppointmentId)?'Update Appointment':'Save Appointment'}
 };
 const pendingAppointmentSyncs=new Map();
 window.syncTransactions=(aptId,payload)=>{
