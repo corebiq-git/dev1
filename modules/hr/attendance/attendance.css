@@ -426,3 +426,12 @@
 #leaveModal .btn-outline,#leaveModal .btn-primary{border-radius:8px;min-height:44px;box-shadow:none}
 #leaveModal .btn-primary{background:#0B1F4B;color:#fff}
 #leaveModal .modal-container{max-width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow-y:auto}
+
+/* Compact mobile attendance matrix; retain full columns for desktop and print. */
+@media screen and (max-width:768px){
+ #attendance-module #monthTable th:nth-child(1),#attendance-module #monthTable td:nth-child(1),#attendance-module #monthTable th:nth-child(3),#attendance-module #monthTable td:nth-child(3){position:static;display:none}
+ #attendance-module #monthTable th:nth-child(2),#attendance-module #monthTable td:nth-child(2){position:sticky;left:0;min-width:104px;width:104px;max-width:104px;white-space:normal;overflow-wrap:anywhere;background:#fff;z-index:2}
+ #attendance-module #monthTable th:nth-child(n+4),#attendance-module #monthTable td:nth-child(n+4){min-width:32px;padding:8px 4px;text-align:center}
+ #attendance-module #monthTable{min-width:0;width:max-content}
+}
+#attendance-module button[onclick*="openLeaveModal"],#attendance-module button[onclick*="openBulk"]{background:#EEF0F4!important;color:#0B1F4B!important;border:1px solid #DCE3ED!important;box-shadow:none!important}
