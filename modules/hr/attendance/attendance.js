@@ -1,7 +1,7 @@
 import { readEmployees } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
-        import { chunkValues, legacyDateValues, normalizeDateKey } from "../../../js/date-utils.js";
+        import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
         import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, orderBy, setDoc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         
         window.attDataCache = {};
@@ -118,13 +118,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         }
 
         // Formatting Helpers
-        window.formatDateToDDMMMYYYY = function(dateStr) {
-            if(!dateStr) return '';
-            const dateKey = normalizeDateKey(dateStr);
-            if(!dateKey) return dateStr;
-            const parts = dateKey.split('-');
-            return parts.reverse().join('-');
-        }
+        window.formatDateToDDMMMYYYY = formatDisplayDate;
 
         // --- UI Modal Controls ---
         window.openAttModal = function() {
