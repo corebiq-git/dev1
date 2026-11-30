@@ -1252,3 +1252,12 @@ input.clean-input:focus {
  #invoice-container > .flex-grow {padding:4mm 4mm 0;}
  #invoice-container .invoice-letterhead {padding:3mm 4mm !important;}
 }
+
+/* Centre document heading across the full invoice width, including PDF capture. */
+#invoice-container .patient-report-title {
+    display: block;
+    width: 100%;
+    align-self: stretch;
+    text-align: center !important;
+    margin-inline: 0;
+}
