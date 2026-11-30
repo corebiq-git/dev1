@@ -1,3 +1,4 @@
+import { readBranches } from '../../js/firebase-reads.js';
 import { normalizePatientName } from '../../js/patient-search.mjs';
 import { db } from '../../js/firebase-config.js';
 import { reserveNextDocumentIds } from '../../js/document-ids.js';
@@ -175,7 +176,7 @@ window.loadDashboardEntryOptions = async function() {
         document.getElementById('dashboardAppointmentBranch')
     ];
     const branchesRequest = isAdmin
-        ? sharedDashboardRead('branches', () => getDocs(collection(db, 'branches')))
+        ? readBranches()
         : Promise.resolve(null);
     const staffQuery = isAdmin
         ? collection(db, 'staff')
