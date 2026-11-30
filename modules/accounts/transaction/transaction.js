@@ -981,6 +981,7 @@ window.transactionDateFilterChanged=()=>{
         }
 
         window.resetTxnForm = function() {
+            pendingManualTransaction = null;
             document.getElementById('transaction-form').reset();
             document.getElementById('txnDocId').value = ''; 
             document.getElementById('txnIdDisplay').value = 'Auto-Generated'; 
@@ -994,6 +995,8 @@ window.transactionDateFilterChanged=()=>{
             }
         }
 
+        // Retain the reserved ID for an unchanged submission after an uncertain write result.
+        let pendingManualTransaction = null;
         // --- 6. SAVE TRANSACTION ---
         window.saveTransaction = async function() {
             const saveBtn = document.getElementById('saveTxnBtn');
@@ -1091,18 +1094,29 @@ window.transactionDateFilterChanged=()=>{
                     alert("Transaction updated!");
                 } else {
                     const now = new Date();
-                    const [transactionId] = await reserveNextDocumentIds(
-                        db, 'transactions', 'TRA', 1, currentUser.role === 'admin'
-                    );
+                    const submissionKey = JSON.stringify([auth.currentUser?.uid, date, type, branch, mobile, name, mode, ref, Number(cashIn), Number(cashOut), notes]);
+                    if (pendingManualTransaction?.key !== submissionKey) {
+                        const [id] = await reserveNextDocumentIds(
+                            db, 'transactions', 'TRA', 1, currentUser.role === 'admin'
+                        );
+                        pendingManualTransaction = { key: submissionKey, id };
+                    }
+                    const transactionId = pendingManualTransaction.id;
                     payload.id = transactionId;
                     payload.txnId = transactionId;
                     payload.createdAt = now;
                     const transactionRef = doc(db, 'transactions', transactionId);
                     await runTransaction(db, async atomicWrite => {
                         const existing = await atomicWrite.get(transactionRef);
-                        if (existing.exists()) throw new Error('Transaction ID already exists. No record was overwritten.');
+                        if (existing.exists()) {
+                            const saved = existing.data();
+                            const fields = ['date', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'cashIn', 'cashOut', 'notes'];
+                            if (!saved.linkedAptId && !saved.linkedPayrollId && fields.every(field => saved[field] === payload[field])) return;
+                            throw new Error('Transaction ID already exists. No record was overwritten.');
+                        }
                         atomicWrite.set(transactionRef, payload);
                     });
+                    pendingManualTransaction = null;
                     alert("Transaction saved!");
                 }
                 window.closeTxnForm();
