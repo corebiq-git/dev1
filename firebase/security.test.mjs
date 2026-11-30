@@ -58,3 +58,12 @@ test('administrator cannot delete payroll linked transaction',async()=>{
 test('branch cannot forge payroll linked transaction',async()=>{
  await assertFails(setDoc(doc(branch(),'transactions','forged-payroll'),{branch:'A',linkedPayrollId:'payroll1',type:'Payment',cashIn:0,cashOut:100}));
 });
+
+test('invalid transaction amounts denied',async()=>{
+ const db=admin();
+ for(const [i,amount] of [-1,'100',null,Infinity].entries()){
+  await assertFails(setDoc(doc(db,'transactions','invalid-'+i),{branch:'A',type:'Receipt',cashIn:amount,cashOut:0}));
+ }
+ await assertFails(updateDoc(doc(db,'transactions','t1'),{cashOut:-1}));
+ await assertSucceeds(setDoc(doc(db,'transactions','valid-amount'),{branch:'A',type:'Receipt',cashIn:100.25,cashOut:0}));
+});
