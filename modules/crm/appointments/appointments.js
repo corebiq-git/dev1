@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '../../../js/date-utils.js';
 import { readBranches, readEmployees } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 function independentAppointmentDue(item) {
@@ -67,7 +68,7 @@ function renderAppointmentWeek(){
   const label=document.getElementById('appointmentWeekLabel');
   const days=document.getElementById('appointmentWeekDays');
   if(!label||!days)return;
-  const dateLabel=date=>`${date.getDate()} ${date.toLocaleDateString('en-IN',{month:'short'})}`;
+  const dateLabel = formatDisplayDate;
   const endYear=String(weekEnd.getFullYear()).slice(-2);
   if(weekStart.getFullYear()===weekEnd.getFullYear()){
     label.textContent=weekStart.getMonth()===weekEnd.getMonth()
@@ -132,7 +133,7 @@ window.appointmentDateFilterChanged=()=>{
   renderAppointmentWeek();
   return window.loadAppointments();
 };
-window.formatIndianDate=dateStr=>{if(!dateStr)return'';const normalized=normalizeDateKey(dateStr);if(normalized){const [year,month,day]=normalized.split('-');return `${day}-${month}-${year}`}return dateStr};
+window.formatIndianDate = formatDisplayDate;
 const attendanceDayInitial=dateStr=>{
   const match=String(dateStr||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(!match)return'';
