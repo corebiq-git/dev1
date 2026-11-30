@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 // Coalesce concurrent identical reads only; never cache completed snapshots.
 const pending = new Map();
@@ -17,4 +17,11 @@ export function sharedRead(key, loader) {
 }
 export function readBranches() {
     return sharedRead('branches:unordered', () => getDocs(collection(db, 'branches')));
+}
+
+export function readEmployees(kind, isAdmin, branch) {
+    if (!['staff', 'therapists'].includes(kind)) throw new Error('Invalid employee collection');
+    return sharedRead([kind, isAdmin, branch], () => getDocs(isAdmin
+        ? collection(db, kind)
+        : query(collection(db, kind), where('branch', '==', branch))));
 }
