@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '../../../js/date-utils.js';
 import { readBranches } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
@@ -88,7 +89,7 @@ function renderTransactionWeek(){
   const label=document.getElementById('transactionWeekLabel');
   const days=document.getElementById('transactionWeekDays');
   if(!label||!days)return;
-  const dateLabel=date=>`${date.getDate()} ${date.toLocaleDateString('en-IN',{month:'short'})}`;
+  const dateLabel = formatDisplayDate;
   const endYear=String(weekEnd.getFullYear()).slice(-2);
   if(weekStart.getFullYear()===weekEnd.getFullYear()){
     label.textContent=weekStart.getMonth()===weekEnd.getMonth()
@@ -894,7 +895,7 @@ window.transactionDateFilterChanged=()=>{
                                 <strong>Mobile Number:</strong> +91 ${mobile}
                             </div>
                             <div style="text-align: right;">
-                                <strong>Report Generated:</strong> ${new Date().toLocaleDateString()}
+                                <strong>Report Generated:</strong> ${formatDisplayDate(new Date())}
                             </div>
                         </div>
                         
