@@ -1,3 +1,4 @@
+import { readBranches } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 function independentAppointmentDue(item) {
   if (['cancelled','canceled'].includes(String(item.status || '').trim().toLowerCase())) return 0;
@@ -290,7 +291,7 @@ window.searchAppointmentClients=input=>{
 window.loadBranchesForApt=async()=>{
   const a=document.getElementById('aptBranch'),f=document.getElementById('filterBranch');
   if(window.currentUser&&window.currentUser.role!=='admin'){const b=window.currentUser.branch;a.innerHTML=`<option value="${esc(b)}">${esc(b)}</option>`;f.innerHTML=`<option value="${esc(b)}">${esc(b)}</option>`;a.disabled=true;window.allBranchesString=b;return}
-  try{const s=await getDocs(collection(db,'branches'));let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});l.sort();window.allBranchesString=l.join(' | ');a.innerHTML='<option value="">Select Branch</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');f.innerHTML='<option value="">All Branches</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('')}catch(e){console.error(e)}
+  try{const s=await readBranches();let l=[];s.forEach(d=>{if(d.data().name)l.push(d.data().name)});l.sort();window.allBranchesString=l.join(' | ');a.innerHTML='<option value="">Select Branch</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');f.innerHTML='<option value="">All Branches</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('')}catch(e){console.error(e)}
 };
 window.loadTherapistsForApt=async()=>{
   const dl=document.getElementById('therapists-datalist');if(!dl)return;
