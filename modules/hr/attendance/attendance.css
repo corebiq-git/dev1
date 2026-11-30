@@ -417,3 +417,12 @@
     #attendance-module .modal-body, #attendance-module .modal-header {padding: 14px;}
     #attendance-module .modal-body .input-group {gap: 10px;}
 }
+
+#leaveModal .input-group{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#leaveModal .form-label{display:block;margin:8px 0 6px;color:#475569}
+#leaveModal .form-input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #DCE3ED;border-radius:8px;background:#F8FAFC;color:#334155;font-size:14px}
+#leaveModal .form-input:focus{outline:2px solid #C8D2E1;outline-offset:0}
+#leaveModal input[type=date]::-webkit-datetime-edit{color:transparent}
+#leaveModal .btn-outline,#leaveModal .btn-primary{border-radius:8px;min-height:44px;box-shadow:none}
+#leaveModal .btn-primary{background:#0B1F4B;color:#fff}
+#leaveModal .modal-container{max-width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow-y:auto}
