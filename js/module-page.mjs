@@ -2,6 +2,7 @@ const pageSize = 10;
 
 // Existing module actions, or the first editable field of an inline create form.
 const addTargets = {
+    'view-branches': '#editBranchBtnForm',
     'view-qr': '.qr-add',
     'view-appointments': '.new-btn',
     'view-patients': '.patient-add-button',
