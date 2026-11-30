@@ -1,3 +1,4 @@
+import { readBranches } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 // 1. Import from your central config instead of re-initializing Firebase
         import { auth, db } from '../../../js/firebase-config.js'; 
@@ -42,7 +43,7 @@ import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
             }
 
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 if (!isCurrent()) return;
                 let branchList = [];
                 
