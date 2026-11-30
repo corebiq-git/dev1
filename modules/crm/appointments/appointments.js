@@ -213,8 +213,9 @@ onAuthStateChanged(auth,user=>{
   }
   const root=document.getElementById('appointment-module');
   if(root)root.hidden=false;
+  if (!window.currentUser || auth.currentUser?.uid !== user.uid) return;
   window.loadPublicBookingRequests()
-    .catch(e=>{console.error('Unable to initialize public booking requests:',e);document.getElementById('publicBookingList').innerHTML='<div class="public-booking-empty" style="color:var(--danger)">Unable to load booking requests. Check Firestore permissions.</div>'});
+    .catch(e=>{console.error('Unable to initialize public booking requests:',e);const list=document.getElementById('publicBookingList');if(list && auth.currentUser?.uid === user.uid)list.innerHTML='<div class="public-booking-empty" style="color:var(--danger)">Unable to load booking requests. Check Firestore permissions.</div>'});
   window.loadBranchesForApt(); window.loadTherapistsForApt();
   document.getElementById('todayLabel').textContent='Today: '+window.formatIndianDate(todayISO());
   window.resetAptForm();
