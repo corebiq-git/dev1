@@ -68,15 +68,7 @@ function renderAppointmentWeek(){
   const label=document.getElementById('appointmentWeekLabel');
   const days=document.getElementById('appointmentWeekDays');
   if(!label||!days)return;
-  const dateLabel = formatDisplayDate;
-  const endYear=String(weekEnd.getFullYear()).slice(-2);
-  if(weekStart.getFullYear()===weekEnd.getFullYear()){
-    label.textContent=weekStart.getMonth()===weekEnd.getMonth()
-      ? `${weekStart.getDate()}–${weekEnd.getDate()} ${weekEnd.toLocaleDateString('en-IN',{month:'short'})} '${endYear}`
-      : `${dateLabel(weekStart)}–${dateLabel(weekEnd)} '${endYear}`;
-  }else{
-    label.textContent=`${dateLabel(weekStart)} '${String(weekStart.getFullYear()).slice(-2)}–${dateLabel(weekEnd)} '${endYear}`;
-  }
+  label.textContent = `${formatDisplayDate(weekStart)} – ${formatDisplayDate(weekEnd)}`;
   days.replaceChildren();
   for(let index=0;index<7;index++){
     const date=new Date(weekStart);
@@ -93,7 +85,7 @@ function renderAppointmentWeek(){
     dayName.textContent=date.toLocaleDateString('en-IN',{weekday:'short'});
     const dayNumber=document.createElement('span');
     dayNumber.className='dashboard-week-day-number';
-    dayNumber.textContent=String(date.getDate());
+    dayNumber.textContent=String(date.getDate()).padStart(2,'0');
     const year=document.createElement('span');
     year.className='dashboard-week-day-year';
     year.textContent=`'${String(date.getFullYear()).slice(-2)}`;
@@ -1287,3 +1279,19 @@ document.getElementById('notesModal').addEventListener('click',e=>{if(e.target.i
 document.getElementById('aptMobile')?.addEventListener('input', event => {
     event.target.value = indianMobileDigits(event.target.value);
 });
+
+// Keep native ISO date values and picker, with a shared day-first display layer.
+for (const field of document.querySelectorAll('#aptDate, #aptPreviousDate, #aptRescheduleDate, #filterDateFrom, #filterDateTo, #bulkDateInput')) {
+    if(field.parentElement.classList.contains('apt-date-display')) continue;
+    const wrap=document.createElement('span');
+    wrap.className='apt-date-display';
+    field.before(wrap);wrap.append(field);
+    const display=document.createElement('span');
+    display.className='apt-date-text';display.setAttribute('aria-hidden','true');wrap.append(display);
+    const refresh=()=>{display.textContent=formatDisplayDate(field.value)||'dd-mm-yyyy';};
+    const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    Object.defineProperty(field,'value',{configurable:true,get(){return descriptor.get.call(this);},set(value){descriptor.set.call(this,value);refresh();}});
+    field.addEventListener('input',refresh);field.addEventListener('change',refresh);
+    field.form?.addEventListener('reset',()=>queueMicrotask(refresh));
+    refresh();
+}
