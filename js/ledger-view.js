@@ -89,11 +89,24 @@ export function initializeLedgerView(kind) {
             || String(b.data.txnId || '').localeCompare(String(a.data.txnId || ''))
         );
 
-        const totalIn = visible.reduce((sum, item) => sum + getLedgerAmounts(item.data).cashIn, 0);
-        const totalOut = visible.reduce((sum, item) => sum + getLedgerAmounts(item.data).cashOut, 0);
-        elements.totalIn.textContent = currency(totalIn);
-        elements.totalOut.textContent = currency(totalOut);
-        elements.balance.textContent = currency(totalIn - totalOut);
+        const toPaise = value => {
+            if (value == null || value === '') return 0;
+            const amount = Number(value);
+            const paise = Math.round(amount * 100);
+            return Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(paise)
+                && Math.abs(amount * 100 - paise) < 0.000001 ? paise : NaN;
+        };
+        let inPaise = 0, outPaise = 0;
+        for (const { data } of visible) {
+            const type = String(data.type || '').trim().toLowerCase();
+            inPaise += type === 'receipt' ? toPaise(data.cashIn) : 0;
+            outPaise += ['payment', 'expense'].includes(type) ? toPaise(data.cashOut) : 0;
+        }
+        const validTotals = Number.isSafeInteger(inPaise) && Number.isSafeInteger(outPaise);
+        elements.totalIn.textContent = validTotals ? currency(inPaise / 100) : 'Review required';
+        elements.totalOut.textContent = validTotals ? currency(outPaise / 100) : 'Review required';
+        elements.balance.textContent = validTotals ? currency((inPaise - outPaise) / 100) : 'Review required';
+        elements.balance.title = 'Net movement of filtered transactions; excludes opening balance.';
         // Flag potential duplicates across the loaded branch-scoped ledger, including other dates.
         const referenceGroups = new Map();
         for (const { id, data } of records) {
