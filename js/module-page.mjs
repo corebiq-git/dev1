@@ -249,6 +249,7 @@ const mobileToolConfigs = {
     'view-branches': {container:'.care-list-tools',search:'#branchSearchInput',filters:['.care-list-tools select']},
     'view-users': {container:'.care-list-tools',search:'.care-list-tools input',filters:['.care-list-tools select:first-of-type','.care-list-tools select:last-of-type']},
     'view-ledgers': {container:'.care-list-tools',search:'#searchLedger',filters:['.care-list-tools select']},
+    'view-qr': {container:'.qr-list-toolbar',search:'#qrSavedSearch',filters:['#qrSavedFilter']},
     'view-contacts': {container:'.contacts-search',search:'#contacts-search-input',extra:['.contacts-tabs']},
     'view-my-tasks': {container:'.task-filters',search:'#task-search',filters:['#task-filter-status']}
 };
