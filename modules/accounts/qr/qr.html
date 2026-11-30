@@ -17,10 +17,13 @@
 
     <div class="section-title">
         <span class="material-symbols-rounded" style="font-size: 32px; color: var(--primary);">contactless</span>
-        Digital Payment Request
+        UPI Payment QR
+        <button type="button" class="btn-outline qr-add" onclick="window.openQRForm()">+ Add UPI</button>
     </div>
+    <div class="qr-list-toolbar"><input id="qrSavedSearch" class="form-input" placeholder="Search saved QR" oninput="window.renderSavedQR()"><select id="qrSavedFilter" class="form-input" onchange="window.renderSavedQR()"><option value="all">All requests</option><option value="today">Today</option><option value="week">Last 7 days</option></select></div>
+    <div id="qrSavedList" aria-live="polite"></div>
 
-    <div class="grid-layout">
+    <div class="grid-layout" id="qrEditor" hidden>
         <!-- LEFT: FORM -->
         <div class="modern-card">
             <h3 class="section-header">
@@ -64,8 +67,9 @@
                 </div>
             </div>
 
+            <button type="button" class="btn-outline" onclick="window.closeQRForm()">Cancel</button>
             <button type="button" class="btn-primary" onclick="window.generateUPIQR()" style="margin-top: 10px;">
-                <span class="material-symbols-rounded">qr_code_scanner</span> Generate Digital Receipt
+                <span class="material-symbols-rounded">qr_code_scanner</span> Generate Payment QR
             </button>
         </div>
 
@@ -85,6 +89,8 @@
             </div>
 
             <div class="action-buttons" id="qrActionButtons">
+                <button class="btn-outline" onclick="window.saveGeneratedQR()">Save QR</button>
+                <button class="btn-outline" onclick="window.closeQRForm()">Close</button>
                 <button class="btn-outline" onclick="window.downloadQR('jpeg')">
                     <span class="material-symbols-rounded">image</span> Download JPEG
                 </button>
