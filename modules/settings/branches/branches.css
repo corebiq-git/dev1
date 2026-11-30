@@ -120,3 +120,6 @@
             #branches-module #save-actions{width:100%}
             #branches-module #save-actions button{flex:1}
         }
+
+#branches-module .form-card[hidden],#editBranchBtnForm[hidden]{display:none!important}
+#branches-module .form-input{box-sizing:border-box;min-width:0;max-width:100%}
