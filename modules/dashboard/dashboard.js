@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '../../js/date-utils.js';
 import { readBranches, readEmployees } from '../../js/firebase-reads.js';
 import { normalizePatientName } from '../../js/patient-search.mjs';
 import { db } from '../../js/firebase-config.js';
@@ -38,7 +39,7 @@ function renderDashboardWeek() {
     const days = document.getElementById('dashboardWeekDays');
     if (!label || !days) return;
 
-    const dateLabel = date => `${date.getDate()} ${date.toLocaleDateString('en-IN', { month: 'short' })}`;
+    const dateLabel = formatDisplayDate;
     const startYear = String(weekStart.getFullYear()).slice(-2);
     const endYear = String(weekEnd.getFullYear()).slice(-2);
     if (weekStart.getFullYear() === weekEnd.getFullYear()) {
@@ -511,11 +512,8 @@ window.renderCalendar = function() {
     const today = new Date();
     const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
     const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
-    const formatRangeDate = date => new Intl.DateTimeFormat('en-IN', {
-        day: 'numeric',
-        month: 'short'
-    }).format(date);
-    title.textContent = `${formatRangeDate(weekStart)} – ${formatRangeDate(weekEnd)} ${weekEnd.getFullYear()}`;
+    const formatRangeDate = formatDisplayDate;
+    title.textContent = `${formatRangeDate(weekStart)} – ${formatRangeDate(weekEnd)}`;
 
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     grid.innerHTML = weekdays.map((weekday, index) => {
