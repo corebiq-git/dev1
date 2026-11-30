@@ -1,5 +1,6 @@
 // COREBIQ STRACARE offline shell - network-first for live application code.
-const CACHE = "corebiq-v120";
+const CACHE_PREFIX = `stracare:${self.registration.scope}:`;
+const CACHE = `${CACHE_PREFIX}v121`;
 const CORE = [
     "./", "./index.html", "./login.html",
     "./components/splash-screen.html", "./components/header.html", "./js/index.js", "./manifest.webmanifest",
@@ -20,7 +21,7 @@ const CORE = [
     "./js/care-dialogs.js", "./js/module-page.mjs",
     "./components/form-view.css", "./js/firebase-config.js",
     "./js/corebiq-locale.js", "./js/app-metadata.js",
-    "./js/patient-search.mjs",
+    "./js/patient-search.mjs", "./js/firebase-reads.js",
     "./modules/crm/appointments/appointments.html", "./modules/crm/appointments/appointments.css", "./modules/crm/appointments/appointments.js",
     "./modules/templates/template-invoice/template-invoice.html",
     "./modules/templates/template-invoice/template-invoice.css",
@@ -40,7 +41,7 @@ self.addEventListener("activate", event => {
     event.waitUntil(
         caches.keys()
             .then(keys => Promise.all(keys
-                .filter(key => key.startsWith("corebiq-v") && key !== CACHE)
+                .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
                 .map(key => caches.delete(key))))
             .then(() => self.clients.claim())
     );
@@ -50,7 +51,7 @@ self.addEventListener("fetch", event => {
     const request = event.request;
     if (request.method !== "GET") return;
     const url = new URL(request.url);
-    if (url.origin !== self.location.origin) return;
+    if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
 
     // HTML, JavaScript, CSS and JSON are network-first, preventing stale
     // deployments and mismatched bundles. Cache serves offline fallback only.
@@ -65,7 +66,7 @@ self.addEventListener("fetch", event => {
                 }
                 return response;
             }).catch(async () => {
-                const cached = await caches.match(request);
+                const cached = await (await caches.open(CACHE)).match(request);
                 return cached || Response.error();
             })
         );
@@ -74,7 +75,7 @@ self.addEventListener("fetch", event => {
 
     // Versioned/visual assets can load from cache for quick repeat visits.
     event.respondWith(
-        caches.match(request).then(cached => cached || fetch(request).then(response => {
+        caches.open(CACHE).then(cache => cache.match(request)).then(cached => cached || fetch(request).then(response => {
             if (response.ok) {
                 const copy = response.clone();
                 event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
