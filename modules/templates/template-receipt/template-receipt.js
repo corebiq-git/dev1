@@ -1,3 +1,4 @@
+import { formatDisplayDate, normalizeDateKey } from '../../../js/date-utils.js';
 const statusElement = document.getElementById('status');
         const fieldElements = [...document.querySelectorAll('[data-output]')];
         const valueElements = [...document.querySelectorAll('[data-value]')];
@@ -5,18 +6,19 @@ const statusElement = document.getElementById('status');
         const receiptText = () => [
             readField('business-name'),
             'Payment receipt ' + readField('receipt-number'),
-            'Date: ' + readField('receipt-date'),
+            'Date: ' + formatDisplayDate(readField('receipt-date')),
             'Received from: ' + readField('patient-name'),
             'Amount received: ₹' + (readField('amount') || '0.00'),
             'Payment method: ' + readField('payment-method'),
             'Payment for: ' + readField('purpose')
         ].join('\n');
 
-        document.getElementById('receipt-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('receipt-date').value = normalizeDateKey(new Date());
         const updateReceipt = () => {
             for (const element of valueElements) {
                 const field = document.getElementById(element.dataset.value);
                 let value = field.value.trim();
+                if (element.dataset.value === 'receipt-date') value = formatDisplayDate(value);
                 if (element.dataset.value === 'amount') value = Number(value || 0).toFixed(2);
                 element.textContent = value || (['patient-name', 'patient-mobile', 'purpose'].includes(element.dataset.value) ? '—' : '');
             }
@@ -27,7 +29,7 @@ const statusElement = document.getElementById('status');
         const applyTransactionReceipt = payload => {
             const fields = {
                 'receipt-number': payload.receiptNumber,
-                'receipt-date': payload.date,
+                'receipt-date': normalizeDateKey(payload.date),
                 'patient-name': payload.name,
                 'patient-mobile': payload.mobile,
                 amount: payload.amount,
@@ -67,8 +69,10 @@ const statusElement = document.getElementById('status');
                 const link = document.createElement('a');
                 link.href = url;
                 link.download = `receipt-${readField('receipt-number') || 'payment'}.pdf`;
+                document.body.appendChild(link);
                 link.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
                 statusElement.textContent = 'Receipt PDF downloaded.';
             } catch (error) {
                 statusElement.textContent = error.message;
@@ -90,8 +94,10 @@ const statusElement = document.getElementById('status');
                 const downloadLink = document.createElement('a');
                 downloadLink.href = downloadUrl;
                 downloadLink.download = `receipt-${readField('receipt-number') || 'payment'}.pdf`;
+                document.body.appendChild(downloadLink);
                 downloadLink.click();
-                setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                downloadLink.remove();
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
                 window.location.href = url;
                 statusElement.textContent = 'WhatsApp opened with receipt details. Attach the downloaded PDF if needed.';
             } catch (error) {
