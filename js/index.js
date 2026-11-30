@@ -1367,9 +1367,19 @@ window.switchView = async function(targetId, navElement) {
                 if (href && stylesheet.hasAttribute('data-module-style') && !moduleStyles.has(href)) {
                     moduleStyles.add(href);
                     stylesheetReady.push(new Promise((resolve, reject) => {
-                        const timer = setTimeout(() => reject(new Error('Module stylesheet timed out: ' + href)), 15000);
-                        stylesheet.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
-                        stylesheet.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Module stylesheet failed: ' + href)); }, { once: true });
+                        const cleanup = () => {
+                            clearTimeout(timer);
+                            stylesheet.removeEventListener('load', onLoad);
+                            stylesheet.removeEventListener('error', onError);
+                        };
+                        const onLoad = () => { cleanup(); resolve(); };
+                        const onError = () => { cleanup(); reject(new Error('Module stylesheet failed: ' + href)); };
+                        const timer = setTimeout(() => {
+                            cleanup();
+                            reject(new Error('Module stylesheet timed out: ' + href));
+                        }, 15000);
+                        stylesheet.addEventListener('load', onLoad);
+                        stylesheet.addEventListener('error', onError);
                         targetDiv.appendChild(stylesheet);
                     }));
                 } else {
