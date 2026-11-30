@@ -63,3 +63,9 @@ export function chunkValues(values, size = 30) {
     }
     return chunks;
 }
+
+// Root display contract; storage and query keys remain ISO.
+export function formatDisplayDate(value) {
+    const key = normalizeDateKey(value);
+    return key ? key.split('-').reverse().join('-') : '';
+}
