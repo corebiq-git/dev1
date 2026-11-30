@@ -1341,10 +1341,7 @@ window.switchView = async function(targetId, navElement) {
         try {
             const htmlText = await window.getModuleHtml(filename);
 
-            if (!targetDiv.classList.contains('active')) {
-                delete targetDiv.dataset.loading;
-                return;
-            }
+            // Complete the in-flight mount even when navigation changes.
 
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlText, 'text/html');
@@ -1381,11 +1378,7 @@ window.switchView = async function(targetId, navElement) {
             });
 
             await Promise.all(stylesheetReady);
-            if (!targetDiv.classList.contains('active')) {
-                targetDiv.replaceChildren();
-                delete targetDiv.dataset.loading;
-                return;
-            }
+            // Finish mounting; inactive styles are disabled after initialization.
             loader?.remove();
             /* Move children instead of accidentally losing body content. */
             if (moduleContent === doc.body) {
