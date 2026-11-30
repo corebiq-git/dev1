@@ -123,11 +123,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const dateKey = normalizeDateKey(dateStr);
             if(!dateKey) return dateStr;
             const parts = dateKey.split('-');
-            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const day = parts[2];
-            const month = months[parseInt(parts[1], 10) - 1];
-            const year = parts[0];
-            return `${day} ${month} ${year}`;
+            return parts.reverse().join('-');
         }
 
         // --- UI Modal Controls ---
@@ -175,6 +171,44 @@ import { auth, db } from "../../../js/firebase-config.js";
                 '"': '&quot;',
                 "'": '&#39;'
             })[character]);
+        }
+
+        // Search filters the native select without changing saved employee identifiers.
+        for (const id of ['attEmployee','leaveEmployee']) {
+            const select = document.getElementById(id);
+            const search = document.createElement('input');
+            search.type = 'search';
+            search.className = 'form-input';
+            search.placeholder = 'Search staff or therapist...';
+            search.setAttribute('aria-label','Search staff or therapist');
+            search.style.marginBottom = '8px';
+            select.before(search);
+            search.addEventListener('input', () => {
+                const term = search.value.trim().toLowerCase();
+                for (const option of select.options) {
+                    option.hidden = !!option.value && !option.textContent.toLowerCase().includes(term) && !option.selected;
+                    option.disabled = option.hidden;
+                }
+            });
+        }
+        // Keep ISO date values for Firestore; show a locale-independent formatted label.
+        for (const id of ['attDate','leaveDate','bulkAttendanceDate']) {
+            const input = document.getElementById(id);
+            const wrapper = document.createElement('div');
+            wrapper.style.cssText = 'position:relative;min-width:0';
+            input.before(wrapper);
+            wrapper.append(input);
+            const label = document.createElement('span');
+            label.style.cssText = 'position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-main,#222);background:var(--surface,#fff);padding:2px 4px';
+            wrapper.append(label);
+            input.style.color = 'transparent';
+            const sync = () => { label.textContent = input.value ? input.value.split('-').reverse().join('-') : 'dd-mm-yyyy'; };
+            const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+            Object.defineProperty(input,'value',{configurable:true,get(){return descriptor.get.call(this)},set(v){descriptor.set.call(this,v);sync();}});
+            input.addEventListener('input',sync);
+            input.addEventListener('change',sync);
+            input.form?.addEventListener('reset',()=>queueMicrotask(sync));
+            sync();
         }
 
         // --- 1. LOAD DROPDOWNS (WITH RBAC) ---
@@ -238,11 +272,12 @@ import { auth, db } from "../../../js/firebase-config.js";
                     type: 'Staff',
                     branch: doc.data().branch
                 }));
+                allEmployees = allEmployees.filter(emp => typeof emp.name === 'string' && emp.name.trim());
                 allEmployees.sort((a, b) => a.name.localeCompare(b.name));
 
-                let empHtml = '<option value="">Select Employee</option>';
+                let empHtml = allEmployees.length ? '<option value="">Select Employee</option>' : '<option value="">No staff or therapists registered</option>';
                 allEmployees.forEach(emp => {
-                    empHtml += `<option value="${emp.id}" data-name="${emp.name}" data-type="${emp.type}" data-branch="${emp.branch}">${emp.name} (${emp.type})</option>`;
+                    empHtml += `<option value="${escapeAttendanceText(emp.id)}" data-name="${escapeAttendanceText(emp.name)}" data-type="${escapeAttendanceText(emp.type)}" data-branch="${escapeAttendanceText(emp.branch || "")}">${escapeAttendanceText(emp.name)} (${emp.type})</option>`;
                 });
                 
                 document.getElementById('attEmployee').innerHTML = empHtml;
@@ -1025,7 +1060,7 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.resetAttForm = function() {
             document.getElementById('attendance-form').reset();
             document.getElementById('attDocId').value = '';
-            document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('attDate').value = window.getLocalDateString(new Date());
             document.getElementById('saveAttBtn').innerHTML = '<span class="material-symbols-rounded" style="font-size: 18px;">how_to_reg</span> Save Attendance';
             
             if (!isAdmin && canAccessAttendance) {
