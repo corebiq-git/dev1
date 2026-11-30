@@ -1,6 +1,7 @@
 import { db } from "../../../js/firebase-config.js";
-        import { collection, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, getDocs, updateDoc, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
+        import { reserveNextDocumentIds } from '../../../js/document-ids.js';
         window.branchDataCache = {};
 
         // --- 0. CHECK SECURITY (RBAC) ---
@@ -36,6 +37,15 @@ import { db } from "../../../js/firebase-config.js";
 
             saveActions.style.display = isEditing ? 'flex' : 'none';
         }
+
+        window.addBranch = function() {
+            if (window.currentUser?.role !== 'admin' || document.getElementById('saveBranchBtn').disabled) return;
+            document.getElementById('branch-details-form').reset();
+            document.getElementById('branchDocId').value = '';
+            document.getElementById('branchIdDisplay').value = 'Auto-Generated';
+            document.getElementById('saveBranchBtn').innerText = 'Save Branch';
+            window.toggleEditMode(true);
+        };
 
         // --- 2. LIVE SEARCH ---
         window.searchBranches = function() {
@@ -121,6 +131,7 @@ import { db } from "../../../js/firebase-config.js";
             document.getElementById('branchEmail').value = data.email || '';
             document.getElementById('branchMap').value = data.mapLink || '';
 
+            document.getElementById('saveBranchBtn').innerText = 'Save Updates';
             window.toggleEditMode(true);
             
             const mainContent = document.getElementById('main-content');
@@ -129,10 +140,12 @@ import { db } from "../../../js/firebase-config.js";
 
         // --- 5. SAVE UPDATED BRANCH ---
         window.saveBranch = async function() {
-            if (window.currentUser && window.currentUser.role !== 'admin') return;
+            if (window.currentUser?.role !== 'admin') return;
 
             const saveBtn = document.getElementById('saveBranchBtn');
-            const docId = document.getElementById('branchDocId').value;
+            if (saveBtn.disabled) return;
+            let docId = document.getElementById('branchDocId').value;
+            const creating = !docId;
             
             const name = document.getElementById('branchName').value;
             const address = document.getElementById('branchAddress').value;
@@ -144,13 +157,13 @@ import { db } from "../../../js/firebase-config.js";
                 return alert("Branch Name and Address are required!");
             }
 
-            if (!docId) {
-                return alert("Please select a branch from the list to edit.");
-            }
+            if (!document.getElementById('branch-details-form').reportValidity()) return;
 
             saveBtn.innerText = "Saving...";
             saveBtn.disabled = true;
 
+            try {
+            if (creating) [docId] = await reserveNextDocumentIds(db, 'branches', 'BRN', 1, true);
             const payload = {
                 id: docId,
                 branchId: docId,
@@ -162,9 +175,14 @@ import { db } from "../../../js/firebase-config.js";
                 updatedAt: new Date()
             };
 
-            try {
-                await updateDoc(doc(db, "branches", docId), payload);
-                alert("Branch updated successfully!");
+                const ref = doc(db, 'branches', docId);
+                if (creating) {
+                    await runTransaction(db, async transaction => {
+                        if ((await transaction.get(ref)).exists()) throw new Error('Branch ID already exists.');
+                        transaction.set(ref, {...payload, createdAt: serverTimestamp()});
+                    });
+                } else await updateDoc(ref, payload);
+                alert(creating ? 'Branch created successfully!' : 'Branch updated successfully!');
 
                 window.toggleEditMode(false);
                 document.getElementById('branch-details-form').reset();
@@ -172,9 +190,9 @@ import { db } from "../../../js/firebase-config.js";
 
             } catch (error) {
                 console.error("Firebase Save Error:", error);
-                alert("Failed to update branch. Check database rules.");
+                alert("Failed to save branch: " + error.message);
             }
 
-            saveBtn.innerText = "Save Updates";
+            saveBtn.innerText = creating ? "Save Branch" : "Save Updates";
             saveBtn.disabled = false;
         }
