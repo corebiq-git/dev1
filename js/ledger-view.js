@@ -158,14 +158,14 @@ export function initializeLedgerView(kind) {
         control.addEventListener(control === elements.search ? 'input' : 'change', render);
     });
 
-    onAuthStateChanged(auth, async user => {
+    async function loadLedger(user, force = false) {
         if (!user) {
             ++loadVersion; activeUid = null; loaded = false; records = [];
             render();
             elements.body.innerHTML = '<tr><td colspan="7" class="empty error">Sign in to view ledger transactions.</td></tr>';
             return;
         }
-        if (loaded && activeUid === user.uid) return;
+        if (!force && loaded && activeUid === user.uid) return;
         activeUid = user.uid;
         const version = ++loadVersion;
         records = []; render();
@@ -190,10 +190,21 @@ export function initializeLedgerView(kind) {
             });
             render();
         } catch (error) {
-            if (version !== loadVersion) return;
+            if (version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
             loaded = false;
             console.error(`Could not load ${kind} ledger:`, error);
             elements.body.innerHTML = `<tr><td colspan="7" class="empty error">${escapeHtml(error.message || 'Unable to load transactions. Check Firestore permissions.')}</td></tr>`;
         }
+    }
+    const refresh = document.createElement('button');
+    refresh.type = 'button';
+    refresh.className = 'ledger-btn';
+    refresh.textContent = 'Refresh';
+    refresh.addEventListener('click', async () => {
+        refresh.disabled = true;
+        try { await loadLedger(auth.currentUser, true); }
+        finally { refresh.disabled = false; }
     });
+    root.querySelector('.head-actions')?.prepend(refresh);
+    onAuthStateChanged(auth, user => loadLedger(user));
 }
