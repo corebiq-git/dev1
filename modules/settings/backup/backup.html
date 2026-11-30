@@ -76,7 +76,7 @@
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Import a CSV or tab-delimited file for the selected module. Blank IDs are assigned the module prefix and next available number (for example, APT-0001). Existing records are never overwritten.</p>
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>
-            <div>CSV imports are available to administrators only. Check the sample columns before importing. Records already present by ID are skipped. Import appointments from Appointments → More Actions → Import CSV to keep linked patient and transaction records in sync.</div>
+            <div>CSV imports are available to administrators only. Check the sample columns before importing. Records already present by ID are skipped. Use dedicated workflows for branches, transactions and ledgers. Import appointments from Appointments → More Actions → Import CSV to keep linked patient and transaction records in sync.</div>
         </div>
         <div class="input-group">
             <div>
@@ -97,12 +97,12 @@
 
     <!-- 2. FULL SYSTEM BACKUP SECTION -->
     <div class="card" id="admin-backup-card" style="display: none;">
-        <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Full System Backup (JSON / ZIP / CSV)</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Download a complete JSON snapshot, or a ZIP containing one JSON or CSV file per collection and a backup manifest.</p>
+        <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Application Data Backup (JSON / ZIP / CSV)</h3>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Download selected Firestore collections as JSON or ZIP. This is not a complete Firebase disaster-recovery backup: Authentication, Storage files, rules and indexes are not included. Keep downloaded patient data private and encrypted.</p>
         
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>
-            <div>Leave both dates empty to include all available records from the beginning of each collection through today. Choose dates to limit the backup by each record's date or creation date. The backup includes all app modules across all branches.</div>
+            <div>Leave both dates empty to include all available records from the beginning of each collection through today. Choose dates to limit the backup by each record's date or creation date. The snapshot covers supported collections across all branches, not every database collection. Undated records may be included.</div>
         </div>
 
         <div class="input-group">
@@ -130,8 +130,8 @@
     </div>
 
     <div class="card" id="admin-import-card" style="display: none;">
-        <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Import Full System Backup (CSV ZIP)</h3>
-        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Import a CSV ZIP downloaded from this page. Only documents with new IDs are added; existing IDs are skipped and counted. No existing documents are overwritten or deleted.</p>
+        <h3 style="margin: 0 0 8px 0; color: var(--text-main);">Import Data Backup (CSV ZIP)</h3>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Import a supported CSV ZIP. Archives containing protected user, branch, appointment or financial records require controlled server-side migration and are rejected before writing. Only documents with new IDs are added; existing IDs are skipped and counted. No existing documents are overwritten or deleted.</p>
 
         <div class="info-box warning">
             <span class="material-symbols-rounded">warning</span>
