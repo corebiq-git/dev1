@@ -190,10 +190,10 @@ appointmentPopup.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(button&&!button.hasAttribute('data-keep-open'))closeTools();
 });
-document.addEventListener('click',event=>{if(!appointmentTool.contains(event.target))closeTools();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&appointmentTool.classList.contains('open')){closeTools();appointmentTrigger.focus();}});
-document.addEventListener('scroll',event=>{if(appointmentTool.classList.contains('open')&&!appointmentPopup.contains(event.target))closeTools();},true);
 const appointmentViewActive=()=>document.getElementById('appointment-module')?.closest('.view-section')?.classList.contains('active');
+document.addEventListener('click',event=>{if(appointmentTool.classList.contains('open')&&!appointmentTool.contains(event.target))closeTools();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&appointmentTool.classList.contains('open')){closeTools();if(appointmentViewActive())appointmentTrigger.focus();}});
+document.addEventListener('scroll',event=>{if(appointmentTool.classList.contains('open')&&!appointmentPopup.contains(event.target))closeTools();},{capture:true,passive:true});
 window.addEventListener('resize',()=>{if(appointmentViewActive()){closeTools();window.updateSelectionBar?.();}});
 window.visualViewport?.addEventListener('resize',()=>{if(appointmentViewActive())closeTools();});
 window.closeModal=id=>document.getElementById(id)?.classList.remove('show');
