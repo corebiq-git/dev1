@@ -109,10 +109,67 @@ async function preventLastAdminRemoval(db, targetEmail) {
   }
 }
 
+
+// Licence limits count provisioned application profiles, not unapproved Auth identities.
+const professionalLicence = Object.freeze({plan:'Professional', maxCompanies:1, maxBranches:5, maxUsers:20});
+async function licenceInTransaction(db, tx) {
+  const ref = db.doc('settings/licence');
+  const snap = await tx.get(ref);
+  return {ref, limits: {...professionalLicence, ...snap.data()}};
+}
+async function checkCapacity(db, tx, collectionName, limitKey) {
+  const {ref, limits} = await licenceInTransaction(db, tx);
+  const limit = limits[limitKey];
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new HttpsError('failed-precondition','Invalid licence configuration.');
+  const records = await tx.get(db.collection(collectionName).limit(limit));
+  if (records.size >= limit) throw new HttpsError('resource-exhausted', 'Licensed '+collectionName+' limit reached ('+limit+').');
+  // Shared write serializes concurrent provisioning and licence changes.
+  tx.set(ref, {...limits, capacityUpdatedAt:new Date()}, {merge:true});
+}
+exports.saveLicence = onCall({region:'us-central1'}, async request => {
+  if (request.auth?.token?.licenceDeveloper !== true) throw new HttpsError('permission-denied','Developer claim required.');
+  const {maxBranches,maxUsers} = request.data || {};
+  if (![maxBranches,maxUsers].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=10000)) throw new HttpsError('invalid-argument','Invalid limits.');
+  const db=getFirestore();
+  return db.runTransaction(async tx=>{
+    const {ref}=await licenceInTransaction(db,tx);
+    const branches=await tx.get(db.collection('branches').limit(maxBranches+1));
+    const users=await tx.get(db.collection('users').limit(maxUsers+1));
+    if(branches.size>maxBranches||users.size>maxUsers) throw new HttpsError('failed-precondition','Existing records exceed requested limits.');
+    const limits={...professionalLicence,maxBranches,maxUsers};
+    tx.set(ref,{...limits,updatedAt:new Date(),updatedBy:request.auth.uid},{merge:true});
+    return limits;
+  });
+});
+exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
+  const {db}=await requireAdmin(request);
+  const data=request.data||{};
+  const fields={};
+  for(const key of ['name','address','contact','email','mapLink']){
+    if(typeof data[key]!=='string'||data[key].length>1000) throw new HttpsError('invalid-argument','Invalid branch details.');
+    fields[key]=data[key].trim();
+  }
+  if(!fields.name||!fields.address|| (fields.mapLink && !/^https?:\/\//i.test(fields.mapLink))) throw new HttpsError('invalid-argument','Valid branch name, address and map link required.');
+  return db.runTransaction(async tx=>{
+    const counter=db.doc('id_counters/branches');
+    const snap=await tx.get(counter);
+    const last=snap.data()?.lastIssued;
+    if(!Number.isSafeInteger(last)||last<0) throw new HttpsError('failed-precondition','Initialize branch counter first.');
+    const id='BRN-'+String(last+1).padStart(4,'0');
+    const ref=db.doc('branches/'+id);
+    if((await tx.get(ref)).exists) throw new HttpsError('already-exists','Branch ID collision.');
+    await checkCapacity(db,tx,'branches','maxBranches');
+    tx.update(counter,{lastIssued:last+1,updatedAt:new Date()});
+    tx.create(ref,{...fields,id,branchId:id,createdAt:new Date(),updatedAt:new Date()});
+    return {id};
+  });
+});
+
 exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
   const { db } = await requireAdmin(request);
   const email = normalizeEmail(request.data?.email);
   const { role, branch } = validateUserFields(request.data || {});
+  if (role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   const password = request.data?.password;
   if (typeof password !== 'string' || password.length < 6) {
     throw new HttpsError('invalid-argument', 'Password must be at least 6 characters.');
@@ -121,11 +178,14 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
   let userRecord;
   try {
     userRecord = await getAuth().createUser({ email, password });
-    await db.doc(`users/${email}`).create({
+    await db.runTransaction(async tx => {
+      await checkCapacity(db, tx, 'users', 'maxUsers');
+      tx.create(db.doc(`users/${email}`), {
       role,
       branch,
       authUid: userRecord.uid,
       updatedAt: new Date()
+      });
     });
   } catch (error) {
     if (userRecord) {
@@ -166,6 +226,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw new HttpsError('already-exists', 'A user profile already exists for this email.');
   }
   const existingData = profileSnapshot.data();
+  if (role === 'developer' || existingData.role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (phoneOnly) {
     if (role !== 'user' || password) {
       throw new HttpsError('invalid-argument', 'Mobile sign-in accounts can only be assigned a standard user branch here.');
@@ -228,6 +289,7 @@ exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
   if (!profileSnapshot.exists) {
     throw new HttpsError('not-found', 'The user profile no longer exists.');
   }
+  if (profileSnapshot.data().role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (profileSnapshot.data().role === 'admin') {
     await preventLastAdminRemoval(db, email);
   }
@@ -410,7 +472,7 @@ exports.getDeveloperWorkspace = onCall({ region: 'us-central1' }, async request 
     sections,
     projectId: projectId || '',
     ...(sections.subscription ? {
-      subscription: { plan: 'Base Plan', purchaseDate: '2026-08-01', validUntil: '2027-08-01' }
+      subscription: {...professionalLicence, ...(await getFirestore().doc('settings/licence').get()).data()}
     } : {}),
     ...(sections.alerts ? { notice: typeof settings.notice === 'string' ? settings.notice : '' } : {}),
     ...(role === 'admin' ? { adminNotice: typeof settings.notice === 'string' ? settings.notice : '' } : {})
@@ -596,6 +658,7 @@ exports.reviewCareAccess = onCall({ region: 'us-central1' }, async request => {
       if ((await transaction.get(profileRef)).exists) {
         throw new HttpsError('already-exists', 'A Care profile already exists. An admin must resolve the conflict.');
       }
+      await checkCapacity(db, transaction, 'users', 'maxUsers');
       transaction.create(profileRef, {
         authUid: id, role: 'user', branch, name: data.name, ...(data.phone ? { phone: data.phone } : {}), updatedAt: new Date()
       });
