@@ -267,3 +267,14 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
             letterheadDocumentSelections[side][part] = value;
             renderLetterheadSeals();
         };
+
+// Fit the preview as one complete A4 page without changing document layout.
+{
+ const page=document.querySelector('#letterhead-module .a4-canvas');
+ if(page && !page.parentElement.classList.contains('letterhead-page-frame')){
+  const frame=document.createElement('div');frame.className='letterhead-page-frame';
+  page.before(frame);frame.append(page);
+  const fit=()=>{if(!frame.isConnected||!frame.clientWidth||!page.offsetWidth)return;const scale=Math.min(1,frame.clientWidth/page.offsetWidth);frame.style.setProperty('--letterhead-scale',String(scale));frame.style.height=(page.offsetHeight*scale)+'px';};
+  const observer=new ResizeObserver(fit);observer.observe(frame);fit();
+ }
+}
