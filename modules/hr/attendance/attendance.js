@@ -128,9 +128,23 @@ import { auth, db } from "../../../js/firebase-config.js";
             document.getElementById('attModal').style.display = 'none';
             window.resetAttForm();
         }
-        window.openLeaveModal = function() {
-            document.getElementById('leaveModal').style.display = 'flex';
-            document.getElementById('leaveDate').value = todayString;
+        window.openLeaveModal = async function() {
+            try {
+                await window.loadDropdowns();
+                if (!allEmployees.length) {
+                    alert(isAdmin ? 'No staff or therapists registered. Add an employee in HR before requesting leave.' : 'No employees available in your branch. Contact your administrator.');
+                    return;
+                }
+                if (!Array.from(document.getElementById('leaveBranch').options).some(o=>o.value)) {
+                    alert('No branch registered. Add a branch before requesting leave.');
+                    return;
+                }
+                document.getElementById('leave-form').reset();
+                const search=document.querySelector('#leaveModal .attendance-employee-search');
+                if(search){search.value='';search.dispatchEvent(new Event('input'));}
+                document.getElementById('leaveDate').value = normalizeDateKey(new Date());
+                document.getElementById('leaveModal').style.display = 'flex';
+            } catch(e) { alert('Unable to load leave request directory: '+e.message); }
         }
         window.closeLeaveModal = function() {
             document.getElementById('leaveModal').style.display = 'none';
@@ -172,7 +186,7 @@ import { auth, db } from "../../../js/firebase-config.js";
             const select = document.getElementById(id);
             const search = document.createElement('input');
             search.type = 'search';
-            search.className = 'form-input';
+            search.className = 'form-input attendance-employee-search';
             search.placeholder = 'Search staff or therapist...';
             search.setAttribute('aria-label','Search staff or therapist');
             search.style.marginBottom = '8px';
@@ -240,7 +254,8 @@ import { auth, db } from "../../../js/firebase-config.js";
                     let bHtml = '<option value="">Select Branch</option>';
                     let fHtml = '<option value="">All Branches</option>';
                     bSnap.forEach(branchDoc => {
-                        const bName = branchDoc.data().name;
+                        const bName = escapeAttendanceText(branchDoc.data().name || '');
+                        if(!bName)return;
                         bHtml += `<option value="${bName}">${bName}</option>`;
                         fHtml += `<option value="${bName}">${bName}</option>`;
                     });
@@ -470,12 +485,13 @@ import { auth, db } from "../../../js/firebase-config.js";
             const selectEmp = document.getElementById('leaveEmployee');
             const empId = selectEmp.value;
             const branch = document.getElementById('leaveBranch').value;
-            const reason = document.getElementById('leaveReason').value;
+            const reason = document.getElementById('leaveReason').value.trim();
 
             if(!date || !empId || !branch || !reason) {
                 return alert("All fields are required to submit a leave request.");
             }
 
+            if(selectEmp.selectedOptions[0]?.dataset.branch !== branch) return alert('Select the employee’s registered branch.');
             const empName = selectEmp.options[selectEmp.selectedIndex].getAttribute('data-name');
             const empType = selectEmp.options[selectEmp.selectedIndex].getAttribute('data-type');
 
@@ -494,8 +510,9 @@ import { auth, db } from "../../../js/firebase-config.js";
                     if ((await transaction.get(ref)).exists()) throw new Error("Leave request ID already exists.");
                     transaction.set(ref, { ...payload, leaveId });
                 });
-                alert("Leave request submitted successfully: " + leaveId);
                 window.closeLeaveModal();
+                if(window.careNotice) void window.careNotice('Leave request submitted successfully: '+leaveId,'success');
+                else alert('Leave request submitted successfully: '+leaveId);
                 window.loadLeaveRequests();
             } catch(e) {
                 console.error("Leave submission failed:", e);
