@@ -1057,7 +1057,7 @@ window.transactionDateFilterChanged=()=>{
                 const normalizedRef = String(ref || '').trim().toLowerCase();
                 if (mode === 'Bank/UPI' && normalizedRef && !['na', 'n/a', '-', 'auto-bill'].includes(normalizedRef)) {
                     // Restrict the advisory lookup to the selected branch; preserve normalized reference matching.
-                    const ledger = await getDocs(query(collection(db, 'transactions'), where('branch', '==', branch)));
+                    const ledger = await getDocs(query(collection(db, 'transactions'), where('branch', '==', branch), where('mode', '==', 'Bank/UPI'), where('type', '==', type)));
                     const repeated = ledger.docs.some(entry => {
                         const data = entry.data();
                         return entry.id !== docId && data.branch === branch
