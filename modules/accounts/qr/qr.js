@@ -1,4 +1,6 @@
 import '../../../js/corebiq-locale.js';
+import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
+import { auth } from '../../../js/firebase-config.js';
         import { db } from '../../../js/firebase-config.js'; 
         import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
@@ -85,6 +87,8 @@ import '../../../js/corebiq-locale.js';
 
         // --- PREMIUM CANVAS GENERATION ---
         window.generateUPIQR = async function() {
+            generatedRequest=null;
+            document.getElementById('qrActionButtons').style.display='none';
             const amount = parseFloat(document.getElementById('qrAmount').value);
             const upiId = document.getElementById('qrUpiId').value.trim();
             const payeeName = document.getElementById('qrPayeeName').value.trim();
@@ -93,10 +97,10 @@ import '../../../js/corebiq-locale.js';
             // Get patient name (fallback if user didn't use dropdown)
             let patientName = document.getElementById('qrPatientSearch').value.trim() || 'Valued Patient';
 
-            if (!amount || amount <= 0 || !upiId) return alert("Please enter a valid amount and UPI ID.");
+            if (!Number.isFinite(amount) || amount <= 0 || !/^[^\s@]+@[^\s@]+$/.test(upiId) || !payeeName) return alert("Please enter a valid amount and UPI ID.");
 
             // Generate UPI String
-            const upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(narration)}`;
+            const upiString = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(narration)}`;
 
             const cvs = document.getElementById('compositeCanvas');
             const ctx = cvs.getContext('2d');
@@ -208,6 +212,7 @@ import '../../../js/corebiq-locale.js';
                 ctx.font = "700 11px Outfit, sans-serif";
                 ctx.fillText("COREBIQ", startX + textWidth + spacing, 705);
 
+                generatedRequest={id:crypto.randomUUID(),date:normalizeDateKey(new Date()),amount,upi:upiId,payee:payeeName};
                 // Reveal UI
                 document.getElementById('preview-placeholder').style.display = 'none';
                 cvs.style.display = 'block';
@@ -232,9 +237,9 @@ import '../../../js/corebiq-locale.js';
                 link.click();
             } else if (format === 'pdf') {
                 const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: "portrait", unit: "px", format: [500, 720] });
+                const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
                 const imgData = cvs.toDataURL('image/jpeg', 1.0);
-                doc.addImage(imgData, 'JPEG', 0, 0, 500, 720);
+                doc.addImage(imgData, 'JPEG', 12, 14.58, 186, 267.84);
                 doc.save(`${fileName}.pdf`);
             }
         };
@@ -282,4 +287,49 @@ import '../../../js/corebiq-locale.js';
             }, 1000);
         }
 
+        let generatedRequest = null;
+        const qrKey = () => {
+            if (!auth.currentUser?.uid) throw Error('Sign in before saving QR requests.');
+            return 'stracare:qr:'+db.app.options.projectId+':'+auth.currentUser.uid;
+        };
+        const readSaved = () => JSON.parse(localStorage.getItem(qrKey()) || '[]');
+        window.renderSavedQR = () => {
+            const list=document.getElementById('qrSavedList'); if(!list)return;
+            list.replaceChildren();
+            try {
+                const search=document.getElementById('qrSavedSearch').value.toLowerCase();
+                const filter=document.getElementById('qrSavedFilter').value;
+                const today=normalizeDateKey(new Date());
+                const start=new Date();start.setDate(start.getDate()-6);
+                const records=readSaved().filter(r=>(filter==='all'||(filter==='today'?r.date===today:r.date>=normalizeDateKey(start))) && [r.payee,r.upi,r.amount,r.date].join(' ').toLowerCase().includes(search));
+                if(!records.length)list.textContent='No saved QR requests.';
+                for(const r of records){
+                    const row=document.createElement('div');row.className='qr-saved-row';
+                    const info=document.createElement('div');info.textContent=r.payee+' · ₹'+Number(r.amount).toFixed(2)+' · '+formatDisplayDate(r.date)+' · '+r.upi;
+                    const open=document.createElement('button');open.className='btn-outline';open.textContent='View QR';
+                    open.onclick=async()=>{window.openQRForm();document.getElementById('qrAmount').value=r.amount;document.getElementById('qrUpiId').value=r.upi;document.getElementById('qrPayeeName').value=r.payee;await window.generateUPIQR();};
+                    row.append(info,open);list.append(row);
+                }
+            }catch(e){list.textContent='Saved QR requests unavailable.';}
+        };
+        window.openQRForm=()=>{
+            generatedRequest=null;
+            for(const id of ['qrPatientSearch','qrMobile','qrAmount'])document.getElementById(id).value='';
+            document.getElementById('qrEditor').hidden=false;
+            document.getElementById('compositeCanvas').style.display='none';
+            document.getElementById('qrActionButtons').style.display='none';
+            document.getElementById('preview-placeholder').style.display='';
+        };
+        window.closeQRForm=()=>{document.getElementById('qrEditor').hidden=true;generatedRequest=null;};
+        window.saveGeneratedQR=()=>{
+            if(!generatedRequest)return alert('Generate a QR first.');
+            try{
+                const records=readSaved();
+                if(!records.some(r=>r.id===generatedRequest.id))records.unshift(generatedRequest);
+                localStorage.setItem(qrKey(),JSON.stringify(records));
+                window.renderSavedQR();
+                alert('QR request saved on this device.');
+            }catch(e){alert('Unable to save QR request: '+e.message);}
+        };
+        window.renderSavedQR();
         initQRModule();
