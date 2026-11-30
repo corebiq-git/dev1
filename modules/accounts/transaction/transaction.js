@@ -1,3 +1,4 @@
+import { readBranches } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -177,7 +178,7 @@ window.transactionDateFilterChanged=()=>{
             }
 
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 const branchList = [];
                 snap.forEach(branchDoc => {
                     const branchName = branchDoc.data().name;
