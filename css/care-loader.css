@@ -72,9 +72,17 @@
 @keyframes care-brand-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.care-startup .care-loading-icon{animation:none}}
 
-/* Soft moving brand-colour glow behind the startup logo. */
-.care-startup .care-loading{position:relative;isolation:isolate}
-.care-startup .care-loading::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-18px -8px 12px;border-radius:40%;background:linear-gradient(115deg,transparent 5%,rgba(157,225,190,.48) 30%,rgba(147,205,250,.48) 55%,transparent 80%);background-size:250% 100%;filter:blur(22px);animation:care-brand-glow 3.2s ease-in-out infinite alternate}
-.care-startup .care-loading-icon{position:relative;mix-blend-mode:multiply}
-@keyframes care-brand-glow{from{background-position:0% 50%}to{background-position:100% 50%}}
-@media(prefers-reduced-motion:reduce){.care-startup .care-loading::before{animation:none;background-position:50% 50%}}
+/* Full-viewport, low-opacity brand gradient; startup only. */
+.care-startup {
+    background: linear-gradient(125deg, #fff 0%, #eaf7ef 30%, #edf5ff 60%, #fff 100%);
+    background-size: 250% 250%;
+    animation: care-startup-gradient 18s ease-in-out infinite alternate;
+}
+.care-startup .care-loading-icon { mix-blend-mode: normal; }
+@keyframes care-startup-gradient {
+    from { background-position: 0% 20%; }
+    to { background-position: 100% 80%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .care-startup { animation: none; background-position: 50% 50%; }
+}
