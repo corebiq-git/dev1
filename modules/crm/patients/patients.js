@@ -1,3 +1,4 @@
+import { readBranches } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
@@ -153,7 +154,7 @@ import { auth, db } from "../../../js/firebase-config.js";
 
             // Normal flow for Admin
             try {
-                const snap = await getDocs(collection(db, "branches"));
+                const snap = await readBranches();
                 if (!isCurrent()) return;
                 let branchList = [];
                 
