@@ -71,3 +71,10 @@
 .care-startup .care-loading-sweep::after{background:linear-gradient(90deg,#0877c9,#159b78)}
 @keyframes care-brand-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.care-startup .care-loading-icon{animation:none}}
+
+/* Soft moving brand-colour glow behind the startup logo. */
+.care-startup .care-loading{position:relative;isolation:isolate}
+.care-startup .care-loading::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-18px -8px 12px;border-radius:40%;background:linear-gradient(115deg,transparent 5%,rgba(157,225,190,.48) 30%,rgba(147,205,250,.48) 55%,transparent 80%);background-size:250% 100%;filter:blur(22px);animation:care-brand-glow 3.2s ease-in-out infinite alternate}
+.care-startup .care-loading-icon{position:relative;mix-blend-mode:multiply}
+@keyframes care-brand-glow{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.care-startup .care-loading::before{animation:none;background-position:50% 50%}}
