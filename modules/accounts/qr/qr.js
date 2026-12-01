@@ -1,8 +1,7 @@
 import { patientAppointmentPages } from '../../../js/appointment-queries.js';
 import '../../../js/corebiq-locale.js';
 import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
-import { auth } from '../../../js/firebase-config.js';
-        import { db } from '../../../js/firebase-config.js'; 
+import { auth, db } from '../../../js/firebase-config.js';
         import { collection, query, where, getDocs, orderBy, startAt, endAt, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.qrPatientsCache = {};
