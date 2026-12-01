@@ -1,4 +1,4 @@
-import { readEmployees, readBranches } from '../../../js/firebase-reads.js';
+import { readEmployees, readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
@@ -66,7 +66,10 @@ import { auth, db } from "../../../js/firebase-config.js";
         }
 
         function getAttendanceMonth(monthValue) {
-            const cacheKey = `${monthValue}:${isAdmin ? 'all' : currentUserBranch}`;
+            const uid = auth.currentUser?.uid;
+            const profile = window.currentUser;
+            if (!uid || !profile || (profile.role !== 'admin' && (!profile.branch || profile.branch === 'Unknown')) || isAdmin !== (profile.role === 'admin') || (!isAdmin && currentUserBranch !== profile.branch)) return Promise.reject(new Error('Attendance account scope unavailable.'));
+            const cacheKey = JSON.stringify([uid, profile.role, currentUserBranch, monthValue]);
             if (attendanceMonthCache.has(cacheKey)) return attendanceMonthCache.get(cacheKey);
 
             const [year, month] = monthValue.split('-').map(Number);
@@ -105,11 +108,10 @@ import { auth, db } from "../../../js/firebase-config.js";
                     }));
                 });
             attendanceMonthCache.set(cacheKey, monthRequest);
-            monthRequest.catch(() => {
-                if (attendanceMonthCache.get(cacheKey) === monthRequest) {
-                    attendanceMonthCache.delete(cacheKey);
-                }
-            });
+            const release = () => {
+                if (attendanceMonthCache.get(cacheKey) === monthRequest) attendanceMonthCache.delete(cacheKey);
+            };
+            monthRequest.then(release, release);
             return monthRequest;
         }
 
@@ -518,7 +520,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     q = collection(db, "leave_requests");
                 }
                 
-                const snap = await getDocs(q);
+                const snap = await sharedRead(['attendance-leave-requests', requestUid, window.currentUser?.role, window.currentUser?.branch || ''], () => getDocs(q));
                 if (!isCurrent()) return;
                 tableBody.innerHTML = '';
                 
