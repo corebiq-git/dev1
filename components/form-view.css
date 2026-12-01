@@ -161,3 +161,14 @@
  #main-content .care-entry-modal .care-form-actions{position:sticky;bottom:0;z-index:2;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-bottom:0}
  #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px!important}
 }
+
+/* Native dialog variant: no changes to showModal/close or save handlers. */
+#main-content dialog.care-entry-modal[open]{display:block;background:#fff;color:#1e293b;padding:0!important;border:1px solid #e2e8f0;border-radius:12px;box-sizing:border-box;font:400 14px/1.5 Inter,system-ui,sans-serif;overflow:auto}
+#main-content dialog.care-entry-modal .care-dialog-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0;margin:0!important;color:#0b1f4b}
+#main-content dialog.care-entry-modal .care-dialog-head :is(h2,h3){flex:1;font:600 18px/1.4 Inter,system-ui,sans-serif;color:#0b1f4b!important;margin:0}
+#main-content dialog.care-entry-modal .care-dialog-head button{background:transparent!important;color:#475569!important;border:0;min-width:44px;min-height:44px}
+#main-content dialog.care-entry-modal .care-dialog-fields{padding:16px}
+#main-content dialog.care-entry-modal .care-form-actions{position:sticky;bottom:0;z-index:3;margin:0!important}
+#main-content dialog.care-entry-modal .care-form-actions button:first-child{background:#fff!important;color:#0b1f4b!important;border:1px solid #cbd5e1!important}
+#main-content dialog.care-entry-modal .care-form-actions button:last-child{background:#0b1f4b!important;color:white!important}
+@media(max-width:767px){#main-content dialog.care-entry-modal[open]{width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;inset:0!important;overscroll-behavior:contain}}
