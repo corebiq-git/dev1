@@ -72,17 +72,11 @@
 @keyframes care-brand-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.care-startup .care-loading-icon{animation:none}}
 
-/* Full-viewport, low-opacity brand gradient; startup only. */
-.care-startup {
-    background: linear-gradient(125deg, #fff 0%, #eaf7ef 30%, #edf5ff 60%, #fff 100%);
-    background-size: 250% 250%;
-    animation: care-startup-gradient 18s ease-in-out infinite alternate;
-}
-.care-startup .care-loading-icon { mix-blend-mode: normal; }
-@keyframes care-startup-gradient {
-    from { background-position: 0% 20%; }
-    to { background-position: 100% 80%; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .care-startup { animation: none; background-position: 50% 50%; }
-}
+/* Opposing diagonal brand glows, confined to startup. */
+.care-startup{background:#fff;overflow:hidden;isolation:isolate}
+.care-startup::before,.care-startup::after{content:"";position:absolute;inset:-45%;pointer-events:none;z-index:-1}
+.care-startup::before{background:radial-gradient(ellipse at center,rgba(52,120,212,.22),rgba(52,120,212,.08) 30%,transparent 62%);animation:care-blue-diagonal 12s ease-in-out infinite alternate}
+.care-startup::after{background:radial-gradient(ellipse at center,rgba(21,155,120,.20),rgba(21,155,120,.07) 30%,transparent 62%);animation:care-green-diagonal 12s ease-in-out infinite alternate}
+@keyframes care-blue-diagonal{from{transform:translate(-25%,-25%)}to{transform:translate(25%,25%)}}
+@keyframes care-green-diagonal{from{transform:translate(25%,25%)}to{transform:translate(-25%,-25%)}}
+@media(prefers-reduced-motion:reduce){.care-startup::before,.care-startup::after{animation:none}.care-startup::before{transform:translate(-25%,-25%)}.care-startup::after{transform:translate(25%,25%)}}
