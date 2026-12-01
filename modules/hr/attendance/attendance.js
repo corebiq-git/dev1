@@ -1,4 +1,4 @@
-import { readEmployees } from '../../../js/firebase-reads.js';
+import { readEmployees, readBranches } from '../../../js/firebase-reads.js';
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
         import { chunkValues, legacyDateValues, normalizeDateKey, formatDisplayDate } from "../../../js/date-utils.js";
@@ -221,7 +221,7 @@ import { auth, db } from "../../../js/firebase-config.js";
                     bulkBranchSelect.replaceChildren(new Option(currentUserBranch, currentUserBranch));
                     bulkBranchSelect.disabled = true;
                 } else {
-                    branchesRequest = getDocs(query(collection(db, "branches"), orderBy("name")));
+                    branchesRequest = readBranches(true);
                 }
 
                 const [bSnap, tSnap, sSnap] = await Promise.all([
