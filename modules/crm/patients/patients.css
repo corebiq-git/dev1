@@ -121,7 +121,7 @@
             #patient-module .saas-table td { border-bottom: 1px solid #E8E5E1; }
         }
 
-        #patient-module{width:100%;max-width:1200px;margin:0 auto;color:#1F1F1F;font-family:Inter,sans-serif;font-size:14px;line-height:1.5}
+        #patient-module{width:100%;max-width:1200px;margin:0 auto;color:#1F1F1F;font-family:var(--font-family,system-ui,sans-serif);font-size:14px;line-height:1.5}
         #patient-module .patients-hero{display:flex;align-items:center;gap:13px;margin-bottom:20px}
         #patient-module .patients-hero-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #EEF0F4;border-radius:16px;background:#fff;color:#0B1F4B;box-shadow:0 1px 3px rgba(31,35,40,.06)}
         #patient-module .patients-hero-icon .material-symbols-rounded{font-size:25px}
