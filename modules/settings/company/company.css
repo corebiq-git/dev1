@@ -6,7 +6,7 @@
             flex-direction: column;
             gap: 20px;
             color: #1e293b;
-            font-family: Inter, sans-serif;
+            font-family:var(--font-family,system-ui,sans-serif);
         }
         #company-module * { box-sizing: border-box; }
         #company-module .company-page-header { display: flex; align-items: center; gap: 12px; }
