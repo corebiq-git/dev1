@@ -1280,18 +1280,4 @@ document.getElementById('aptMobile')?.addEventListener('input', event => {
     event.target.value = indianMobileDigits(event.target.value);
 });
 
-// Keep native ISO date values and picker, with a shared day-first display layer.
-for (const field of document.querySelectorAll('#aptDate, #aptPreviousDate, #aptRescheduleDate, #filterDateFrom, #filterDateTo, #bulkDateInput')) {
-    if(field.parentElement.classList.contains('apt-date-display')) continue;
-    const wrap=document.createElement('span');
-    wrap.className='apt-date-display';
-    field.before(wrap);wrap.append(field);
-    const display=document.createElement('span');
-    display.className='apt-date-text';display.setAttribute('aria-hidden','true');wrap.append(display);
-    const refresh=()=>{display.textContent=formatDisplayDate(field.value)||'dd-mm-yyyy';};
-    const descriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-    Object.defineProperty(field,'value',{configurable:true,get(){return descriptor.get.call(this);},set(value){descriptor.set.call(this,value);refresh();}});
-    field.addEventListener('input',refresh);field.addEventListener('change',refresh);
-    field.form?.addEventListener('reset',()=>queueMicrotask(refresh));
-    refresh();
-}
+
