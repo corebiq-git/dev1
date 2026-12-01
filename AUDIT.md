@@ -20,3 +20,11 @@ Reviewed the repository tree and the root application shell (`index.html`, `js/i
 - Confirmed `firebase/firebase.json` maps Firestore deployment to `firebase/firestore.rules` and `firebase/firestore.indexes.json`; the deprecated copy is not the configured deployment source.
 - Confirmed the primary Firebase web initialization is centralized in `js/firebase-config.js` and reuses an existing Firebase app (`getApps()` / `getApp()`), so no duplicate `initializeApp()` call was found in the inspected root entry/config.
 - No test or emulator run was performed. Treat the outstanding findings above as unverified runtime risks until addressed and tested.
+
+## Legacy dependency review — 2026-12-01
+
+- `js/index.js` imports `applyLucideIcons` from `js/icons.js`; retain the active dependency.
+- The shell loads `components/sidebar.html`; `components/nav.html` contains legacy `view-billing` navigation. No reference was found in the inspected shell, route map or service worker.
+- Estimate, payments and receipt paths were not found in the inspected route map, shell or service worker. Repository searches returned no results, which is not proof of absence.
+- `assets/name.png` is explicitly precached by `sw.js`; retain until asset references and cache migration are verified.
+- Do not delete legacy modules, navigation or asset aliases until a complete dependency scan and direct-link/runtime checks establish safe removal. No files were deleted in this review.
