@@ -1,3 +1,4 @@
+import { normalizeDateKey } from '../../../js/date-utils.js';
 import { formatDisplayDate } from '../../../js/date-utils.js';
 import { readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
@@ -1030,9 +1031,12 @@ window.transactionDateFilterChanged=()=>{
             saveBtn.innerText = "Saving...";
             saveBtn.disabled = true;
 
+            const dateKey = normalizeDateKey(date);
+            if (!dateKey) { saveBtn.disabled = false; saveBtn.innerText = 'Save'; return alert('Enter a valid transaction date.'); }
             const payload = {
                 ...(docId ? window.txnDataCache[docId] || {} : {}),
                 date: date,
+                dateKey,
                 type: type,
                 branch: branch,
                 mobile: mobile,
@@ -1090,8 +1094,8 @@ window.transactionDateFilterChanged=()=>{
                         if (stored.branch !== existing.branch) throw new Error('Transaction branch changed. Reload and try again.');
                         const stamp = value => value?.toMillis?.() ?? (value instanceof Date ? value.getTime() : value ?? null);
                         if (stamp(stored.updatedAt) !== stamp(existing.updatedAt)) throw new Error('Transaction was changed on another device. Reload and try again.');
-                        const { date, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt } = payload;
-                        atomicWrite.update(editRef, { date, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt });
+                        const { date, dateKey, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt } = payload;
+                        atomicWrite.update(editRef, { date, dateKey, type, branch, mobile, name, mode, ref, cashIn, cashOut, notes, updatedAt });
                     });
                     alert("Transaction updated!");
                 } else {
