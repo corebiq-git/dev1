@@ -628,8 +628,7 @@ window.fetchFresh = async function(filename) {
     });
 };
 
-window.applyLucideIcons = function(root = document) {
-    const icons = {
+const careLucidePaths = {
         dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
         contact_page: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.8-1.6 1.8-2.4 3-2.4s2.2.8 3 2.4M15 9h3M15 13h3"/>',
         contacts: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.2a3 3 0 0 1 0 5.6M18 14a5 5 0 0 1 3 4.6V20"/>',
@@ -700,8 +699,8 @@ window.applyLucideIcons = function(root = document) {
         expand_more: '<path d="m6 9 6 6 6-6"/>',
         close: '<path d="m18 6-12 12M6 6l12 12"/>',
         apps: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'
-    };
-    const moduleHeaderSelector = [
+};
+const careModuleHeaderSelector = [
         '.patients-title-icon',
         '.contacts-title-icon',
         '.task-title-icon',
@@ -712,7 +711,7 @@ window.applyLucideIcons = function(root = document) {
         '.hero-icon .material-symbols-rounded',
         '.bank-card-title .material-symbols-rounded'
     ].map(selector => `.module-container ${selector}`).join(',');
-    const selector = [
+const careLucideSelector = [
         '#sidebar-container .nav-link > .material-symbols-rounded:first-child',
         '#sidebar-container .sidebar-nav-trigger > .material-symbols-rounded:first-child',
         '#sidebar-container .sidebar-nav-submenu-trigger > .material-symbols-rounded:first-child',
@@ -723,8 +722,11 @@ window.applyLucideIcons = function(root = document) {
         '#appointment-module .appointment-toolbar .material-symbols-rounded',
         '#appointment-module .appointment-mobile-list .material-symbols-rounded',
         '#appointment-module .therapist-report-header .material-symbols-rounded',
-        moduleHeaderSelector
+        careModuleHeaderSelector
     ].join(',');
+window.applyLucideIcons = function(root = document) {
+    if (!root) return;
+    const selector = careLucideSelector;
     const targets = [];
     if (root instanceof Element && root.matches(selector)) targets.push(root);
     targets.push(...root.querySelectorAll(selector));
@@ -735,7 +737,7 @@ window.applyLucideIcons = function(root = document) {
             icon.style.setProperty('font-variation-settings', '"FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24', 'important');
         }
         if (icon instanceof SVGElement || icon.dataset.lucideIcon === 'true') return;
-        const paths = icons[icon.textContent.trim()];
+        const paths = careLucidePaths[icon.textContent.trim()];
         if (!paths) return;
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
@@ -1264,7 +1266,7 @@ window.switchView = async function(targetId, navElement) {
 
 
     document
-        .querySelectorAll('.nav-link, .top-nav-link, .nav-item, .bottom-nav-item')
+        .querySelectorAll('.nav-link.active, .top-nav-link.active, .nav-item.active, .bottom-nav-item.active')
         .forEach(el => {
             el.classList.remove('active');
         });
@@ -1284,7 +1286,7 @@ window.switchView = async function(targetId, navElement) {
         }
     });
     const activeTopModule = document.querySelector(`#top-module-nav [data-target="${targetId}"]`);
-    document.querySelectorAll('#top-module-nav .top-nav-trigger').forEach(button => button.classList.remove('active'));
+    document.querySelectorAll('#top-module-nav .top-nav-trigger.active').forEach(button => button.classList.remove('active'));
     const activeGroup = navElement?.closest('.top-nav-group');
     const activeCategoryTrigger = activeGroup?.querySelector('.top-nav-trigger[aria-haspopup="true"]');
     if (activeCategoryTrigger) activeCategoryTrigger.classList.add('active');
@@ -1304,7 +1306,7 @@ window.switchView = async function(targetId, navElement) {
     window.applyLucideIcons(document.getElementById('bottomnav-container'));
 
     document
-        .querySelectorAll('.view-section')
+        .querySelectorAll('.view-section.active')
         .forEach(el => {
             el.classList.remove('active');
             if (el.dataset.loaded === 'true') {
