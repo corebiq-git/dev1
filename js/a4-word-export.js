@@ -35,7 +35,7 @@ function replaceFormControls(root) {
             : control.value;
         const text = document.createElement('span');
         text.className = `${control.className || ''} word-form-value`;
-        text.textContent = value;
+        text.textContent = control instanceof HTMLInputElement && control.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split('-').reverse().join('-') : value;
         text.style.cssText = control.getAttribute('style') || '';
         text.style.whiteSpace = 'pre-wrap';
         if (control instanceof HTMLTextAreaElement) {
@@ -67,7 +67,7 @@ function copyFormControlValues(source, clone) {
     });
 }
 
-export async function printA4Document(source, stylesheetUrl) {
+export async function printA4Document(source, stylesheetUrl, { flattenControls = false } = {}) {
     const moduleRoot = source?.closest('.module-container');
     if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
 
@@ -101,6 +101,7 @@ export async function printA4Document(source, stylesheetUrl) {
         const wrapper = moduleRoot ? moduleRoot.cloneNode(false) : printDocument.createElement('div');
         const page = source.cloneNode(true);
         copyFormControlValues(source, page);
+        if (flattenControls) replaceFormControls(page);
         page.querySelectorAll('.no-print, button, script').forEach(element => element.remove());
         page.setAttribute('data-care-print-paper', '');
         wrapper.appendChild(page);
@@ -276,7 +277,7 @@ export async function downloadA4JpegDocument(container, fileName) {
     }
 }
 
-export async function downloadA4WordDocument(container, fileName) {
+export async function downloadA4WordDocument(container, fileName, stylesheetUrl) {
     const source = typeof container === 'string' ? document.getElementById(container) : container;
     if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
 
@@ -304,6 +305,10 @@ export async function downloadA4WordDocument(container, fileName) {
     ]
         .map(style => style.textContent)
         .join('\n');
+    const templateStyles = stylesheetUrl ? await fetch(stylesheetUrl).then(response => {
+        if (!response.ok) throw new Error('Could not load the document template styles.');
+        return response.text();
+    }) : '';
     const pageSizing = `
         @page Section1 { size: 595.3pt 841.9pt; margin: 0; }
         div.Section1 { page: Section1; }
@@ -324,7 +329,7 @@ export async function downloadA4WordDocument(container, fileName) {
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="ProgId" content="Word.Document">
 <title>${safeFileName(fileName).replace(/\.doc$/i, '')}</title>
-<style>${styles}\n${pageSizing}</style>
+<style>${styles}\n${templateStyles}\n${pageSizing}</style>
 </head>
 <body><div class="Section1"><div class="a4-word-page">${pageContent.outerHTML}</div></div></body>
 </html>`;
