@@ -20,7 +20,7 @@
         --secondary: #64748B;
     }
 
-        #patient-module { font-family: 'Inter', sans-serif; }
+        #patient-module { font-family:var(--font-family,system-ui,sans-serif); }
         
         /* --- UI Components --- */
         #patient-module .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
