@@ -18,7 +18,7 @@
         --danger: #EF4444;
     }
 
-        #branches-module { font-family: 'Inter', sans-serif; width: 100%; max-width: 1120px; margin: 0 auto; }
+        #branches-module { font-family:var(--font-family,system-ui,sans-serif); width: 100%; max-width: 1120px; margin: 0 auto; }
 
         /* --- UI Components --- */
         #branches-module .section-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
