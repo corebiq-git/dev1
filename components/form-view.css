@@ -182,11 +182,13 @@
 #main-content .care-branch-editor .care-form-actions{justify-content:flex-end;gap:8px;background:white;padding:12px 16px;border-top:1px solid #e2e8f0}
 @media(max-width:767px){#main-content #userEditor[open]{margin:0!important;max-height:none!important}#main-content .care-branch-editor:not([hidden]){position:fixed!important;inset:0!important;z-index:1500;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:white;overflow:auto!important}#main-content .care-branch-editor .care-dialog-head{position:sticky;top:0;z-index:2}#main-content .care-branch-editor .care-form-actions{position:sticky;bottom:0;z-index:2;margin:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 
-/* Root mobile action pair: only explicit two-button entry footers. */
+/* Explicit entry action pairs only; leave reports and toolbars unchanged. */
+#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions)>button{border-radius:2px!important;min-height:44px}
 @media(max-width:767px){
- #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions):has(>button:first-child:nth-last-child(2)):not([hidden]):not(:has(>button[hidden])){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
- #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions):has(>button:first-child:nth-last-child(2))>button{width:100%!important;min-width:0!important;min-height:44px;border-radius:2px!important;margin:0!important;padding:10px 6px!important;white-space:normal;line-height:1.25}
+ #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions):has(>button:first-child:nth-last-child(2)):not([hidden]):not(:has(>button[hidden])){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
+ #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions):has(>button:first-child:nth-last-child(2))>button{width:100%!important;min-width:0!important;margin:0!important;padding:10px 6px!important;white-space:normal;line-height:1.25}
  #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions):has(>button:first-child:nth-last-child(2)){position:sticky;bottom:0;z-index:3;background:white}
+ #main-content #payroll-module dialog#payroll-draft[open]{margin:0!important;padding:0!important;max-height:none!important;max-width:none!important;width:100%!important;height:100dvh!important;border-radius:0!important}
 }
 #main-content .care-date-display{position:relative;display:block;min-width:0;width:100%}
 #main-content .care-date-display>input[type=date]{width:100%;color:transparent!important;-webkit-text-fill-color:transparent!important}
