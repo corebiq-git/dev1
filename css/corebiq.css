@@ -287,3 +287,10 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 :is(#app-container,.module-container) .modal-header h3{font-size:var(--font-form-title);font-weight:var(--weight-semibold)}
 :is(#app-container,.module-container) .section-header{font-size:var(--font-card-title);font-weight:var(--weight-semibold)}
 }
+
+/* Consistent title casing for interface labels, not stored data or identifiers. */
+@media screen {
+:is(#app-container,.module-container) :is(h1,h2,h3,h4,.form-label,.care-module-path,.nav-item,.bottom-nav-item,.btn,.btn-primary,.btn-outline,.btn-whatsapp){text-transform:capitalize!important}
+:is(#app-container,.module-container) :is(input,textarea,select){text-transform:none!important}
+:is(#app-container,.module-container) :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons){text-transform:none!important}
+}
