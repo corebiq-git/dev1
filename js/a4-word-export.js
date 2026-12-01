@@ -29,6 +29,10 @@ async function embedImages(root) {
 }
 
 function replaceFormControls(root) {
+    root.querySelectorAll('.care-date-display').forEach(wrapper => {
+        const input = wrapper.querySelector('input[type=date]');
+        if (input) wrapper.replaceWith(input);
+    });
     root.querySelectorAll('input, textarea, select').forEach(control => {
         const value = control instanceof HTMLSelectElement
             ? control.selectedOptions[0]?.textContent || ''
@@ -133,6 +137,9 @@ export async function printA4Document(source, stylesheetUrl, { flattenControls =
         await Promise.all([...page.querySelectorAll('img')].map(image => image.decode?.().catch(() => {})));
         await printDocument.fonts?.ready;
         if (!frame.isConnected) return;
+        if (flattenControls && (page.scrollHeight > page.clientHeight + 2 || page.scrollWidth > page.clientWidth + 2)) {
+            throw new Error('Report exceeds the A4 page. Shorten the notes before printing.');
+        }
         printWindow.addEventListener('afterprint', () => frame.remove(), { once: true });
         printWindow.focus();
         printWindow.print();
