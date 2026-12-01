@@ -67,16 +67,16 @@
                 </div>
             </div>
 
-            <button type="button" class="btn-outline" onclick="window.closeQRForm()">Cancel</button>
+            <div class="qr-form-footer"><button type="button" class="btn-outline" onclick="window.closeQRForm()">Cancel</button>
             <button type="button" class="btn-primary" onclick="window.generateUPIQR()" style="margin-top: 10px;">
-                <span class="material-symbols-rounded">qr_code_scanner</span> Generate Payment QR
-            </button>
+                <span class="material-symbols-rounded">qr_code_scanner</span> Generate QR
+            </button></div>
         </div>
 
         <!-- RIGHT: PREVIEW & ACTIONS -->
         <div class="modern-card">
             <h3 class="section-header">
-                Digital Receipt Preview
+                Payment Request Preview
                 <span class="material-symbols-rounded" style="color: var(--text-muted); font-size: 20px;">preview</span>
             </h3>
             
@@ -89,16 +89,16 @@
             </div>
 
             <div class="action-buttons" id="qrActionButtons">
-                <button class="btn-outline" onclick="window.saveGeneratedQR()">Save QR</button>
-                <button class="btn-outline" onclick="window.closeQRForm()">Close</button>
+                <button class="btn-outline qr-close" onclick="window.closeQRForm()">Close</button>
+                <button class="btn-primary qr-save" onclick="window.saveGeneratedQR()">Save QR</button>
                 <button class="btn-outline" onclick="window.downloadQR('jpeg')">
-                    <span class="material-symbols-rounded">image</span> Download JPEG
+                    <span class="material-symbols-rounded">image</span> JPEG
                 </button>
                 <button class="btn-outline" onclick="window.downloadQR('pdf')">
-                    <span class="material-symbols-rounded">picture_as_pdf</span> Download PDF
+                    <span class="material-symbols-rounded">picture_as_pdf</span> PDF
                 </button>
-                <button class="btn-whatsapp" onclick="window.shareToWhatsApp()" style="grid-column: 1 / -1;">
-                    <span class="material-symbols-rounded">send</span> Send via WhatsApp
+                <button class="btn-whatsapp" onclick="window.shareToWhatsApp()" >
+                    <span class="material-symbols-rounded">send</span> WhatsApp
                 </button>
             </div>
         </div>
