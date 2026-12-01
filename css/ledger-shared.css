@@ -1,5 +1,5 @@
 :is(#cash-ledger-module,#bank-ledger-module),:is(#cash-ledger-module,#bank-ledger-module) *{box-sizing:border-box}
-        :is(#cash-ledger-module,#bank-ledger-module){--ledger-primary:#0B1F4B;--ledger-text:#1f1f1f;--ledger-muted:#6b7280;--ledger-border:#e1e4e2;width:100%;max-width:1200px;margin:0 auto;color:var(--ledger-text);font-family:Inter,sans-serif;font-size:14px;line-height:1.5}
+        :is(#cash-ledger-module,#bank-ledger-module){--ledger-primary:var(--primary,#242623);--ledger-text:var(--text,#1f1f1f);--ledger-muted:var(--muted,#6b7280);--ledger-border:var(--border,#e3e2dc);width:100%;max-width:1200px;margin:0 auto;color:var(--ledger-text);font-family:var(--font-family,system-ui,sans-serif);font-size:var(--font-base,14px);line-height:var(--line-normal,1.5)}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-title{display:flex;align-items:center;gap:12px}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-title-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #eef0f4;border-radius:16px;background:#fff;color:var(--ledger-primary);box-shadow:0 1px 3px rgba(31,35,40,.06)}
@@ -8,16 +8,16 @@
         :is(#cash-ledger-module,#bank-ledger-module) .subtitle{margin-top:4px;color:var(--ledger-muted);font-size:13px}
         :is(#cash-ledger-module,#bank-ledger-module) .head-actions{display:flex;gap:8px;flex-wrap:wrap}
         :is(#cash-ledger-module,#bank-ledger-module) button,:is(#cash-ledger-module,#bank-ledger-module) input,:is(#cash-ledger-module,#bank-ledger-module) select{font:inherit}
-        :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border:1px solid #c4c7c5;border-radius:22px;background:#fff;color:#40454d;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .16s ease,transform .16s ease}
+        :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--button-height,44px);padding:0 15px;border:1px solid var(--outline,#c4c7c5);border-radius:var(--radius-button,6px);background:#fff;color:#40454d;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .16s ease,transform .16s ease}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn:hover{background:#f7f9fc}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn .material-symbols-rounded{font-size:18px}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn.primary{border-color:var(--ledger-primary);background:var(--ledger-primary);color:#fff;box-shadow:0 2px 8px rgba(11,31,75,.16)}
-        :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn.primary:hover{background:#071630}
+        :is(#cash-ledger-module,#bank-ledger-module) .ledger-btn.primary:hover{background:var(--primary-hover,#3a3c38)}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card,:is(#cash-ledger-module,#bank-ledger-module) .ledger-panel{border:1px solid #e1e4e2;border-radius:24px;background:#fff;box-shadow:0 1px 3px rgba(31,35,40,.06),0 8px 25px rgba(31,35,40,.035)}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card{position:relative;min-height:116px;padding:18px 20px}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card-label{display:flex;align-items:center;gap:8px;color:#65748b;font-size:12px;font-weight:600}
-        :is(#cash-ledger-module,#bank-ledger-module) .ledger-card-label .material-symbols-rounded{font-size:18px;color:#0B1F4B}
+        :is(#cash-ledger-module,#bank-ledger-module) .ledger-card-label .material-symbols-rounded{font-size:18px;color:var(--ledger-primary)}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card strong{display:block;margin-top:11px;font-size:24px;line-height:1.2;font-weight:650;letter-spacing:-.3px;color:#1f1f1f}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card.in strong{color:#188038}
         :is(#cash-ledger-module,#bank-ledger-module) .ledger-card.out strong{color:#b3261e}
