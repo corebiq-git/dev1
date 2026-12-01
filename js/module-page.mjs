@@ -180,7 +180,7 @@ function mountTemplateActions(view, header) {
         'view-letterhead': [['pdf','button[onclick*="downloadLetterheadPdf"]'],['word','button[onclick*="downloadLetterheadWord"]'],['jpeg','button[onclick*="downloadLetterheadJpeg"]'],['print','button[onclick*="printLetterhead"]']],
         'view-report': [['pdf','button[onclick*="downloadReportPdf"]'],['word','button[onclick*="downloadReportWord"]'],['jpeg','button[onclick*="downloadReportJpeg"]'],['print','button[onclick*="printReport"]']],
         'view-bank-card': [['jpeg','#bankCardDownload'],['whatsapp','#bankCardWhatsApp'],['email','#bankCardEmail']],
-        'view-payroll-template': [['pdf','#pt-download'],['print','#pt-print']],
+        'view-payroll-template': [['pdf','#pt-download'],['word','#pt-word'],['jpeg','#pt-jpeg'],['print','#pt-print']],
         'view-seal': [['print','button[onclick*="window.print"]']]
     };
     const config = configs[view.id]; if(!config)return;
