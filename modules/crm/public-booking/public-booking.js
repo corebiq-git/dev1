@@ -18,6 +18,12 @@ const localToday = () => {
 document.getElementById('bookingDate').min = localToday();
 
 function showNotice(message, isError = false) {
+    if (typeof window.careNotice === 'function') {
+        notice.textContent = '';
+        notice.className = 'notice';
+        void window.careNotice(message, isError ? 'error' : 'success');
+        return;
+    }
     notice.textContent = message;
     notice.className = `notice show ${isError ? 'error' : 'success'}`;
 }
