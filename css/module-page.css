@@ -308,3 +308,6 @@
 .care-mobile-search > button.care-mobile-clear svg {width:18px;height:18px;stroke:currentColor}
 .care-mobile-search > button.care-mobile-clear:hover {background:#E8EEF7!important}
 .care-mobile-search > input::-webkit-search-cancel-button {display:none}
+
+#main-content .care-mobile-tools .care-mobile-search > .care-mobile-clear{border:0!important;outline-offset:2px;background:transparent!important;box-shadow:none!important;border-radius:50%!important;min-width:36px!important;width:36px!important;min-height:36px!important;height:36px!important;color:#64748b!important;padding:0!important}
+#main-content .care-list-footer[hidden]{display:none!important}
