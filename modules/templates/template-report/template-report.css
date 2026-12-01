@@ -426,3 +426,17 @@
  #report-module .report-notes-section .word-form-value{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;orphans:3;widows:3}
  #report-module :is(.letter-header,.form-group,.letterhead-seal-area,.footer-section){break-inside:avoid}
 }
+
+/* Preserve full stationery height on short reports and constrain brand images. */
+#report-module .a4-canvas{box-sizing:border-box}
+#report-module .logo-img{width:18mm!important;height:18mm!important;object-fit:contain}
+#report-module .watermark{width:55%!important;max-width:350px!important;height:auto!important}
+#report-module .company-name-img{max-width:45mm!important;max-height:14mm!important;height:auto}
+#report-module .letter-body{flex:1 0 auto}
+#report-module .report-notes-section{min-height:45mm}
+#report-module[data-a4-pdf-export-id] .a4-canvas,#report-module[data-a4-jpeg-export-id] .a4-canvas{display:flex!important;flex-direction:column!important;min-height:297mm!important;border:0!important;box-shadow:none!important}
+#report-module .footer-section{flex-shrink:0;margin-top:auto!important}
+@media print{
+ #report-module .a4-canvas[data-care-print-paper]{display:flex!important;flex-direction:column!important;min-height:296mm!important}
+ #report-module .letter-body{flex:1 0 auto!important}
+}
