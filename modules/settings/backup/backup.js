@@ -672,14 +672,26 @@ import { auth, db } from '../../../js/firebase-config.js';
                     }
                 }
 
-                const snap = await getDocs(q);
-                let dataArray = [];
-
-                snap.forEach(doc => {
-                    let data = doc.data();
-                    data.id = doc.id; // Include Document ID
-                    dataArray.push(data);
-                });
+                const uid = auth.currentUser.uid;
+                const role = window.currentUser.role;
+                const branch = window.currentUser.branch;
+                const assertScope = () => {
+                    if (auth.currentUser?.uid !== uid || window.currentUser?.role !== role || window.currentUser?.branch !== branch) throw new Error('Export account scope changed.');
+                };
+                const bounded = moduleName === 'transactions' && fromDate && toDate &&
+                    window.confirm('Use fast date-indexed export? Continue only if transaction dateKey migration has been verified. Records without dateKey are excluded. Cancel uses the legacy complete scan.');
+                if (bounded) q = query(q, where('dateKey', '>=', fromDate), where('dateKey', '<=', toDate), orderBy('dateKey'));
+                const dataArrayPages = [];
+                let cursor = null;
+                while (true) {
+                    assertScope();
+                    const snap = await getDocs(query(q, orderBy(documentId()), ...(cursor ? [startAfter(cursor)] : []), limit(500)));
+                    assertScope();
+                    snap.forEach(item => dataArrayPages.push({ ...item.data(), id: item.id }));
+                    if (snap.size < 500) break;
+                    cursor = snap.docs[snap.docs.length - 1];
+                }
+                let dataArray = dataArrayPages;
 
                 if (dataArray.length === 0) {
                     alert("No data found for the selected module and branch.");
