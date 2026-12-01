@@ -27,7 +27,7 @@
             <h3 style="margin: 0 0 16px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">Add Ledger Category</h3>
             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Create categories like Indirect Expenses, Purchases, Assets, etc.</p>
             
-            <form onsubmit="event.preventDefault(); window.saveCategory();">
+            <form class="care-entry-form" onsubmit="event.preventDefault(); window.saveCategory();">
                 <label class="form-label">Category Name *</label>
                 <input type="text" id="newCategoryName" class="form-input" placeholder="e.g., Indirect Expense" required>
                 <button type="submit" class="btn-primary" id="saveCatBtn">
@@ -40,7 +40,7 @@
         <div class="card">
             <h3 style="margin: 0 0 16px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px;">Create / Edit Ledger</h3>
             
-            <form id="ledger-form" onsubmit="event.preventDefault(); window.saveLedger();">
+            <form class="care-entry-form" id="ledger-form" onsubmit="event.preventDefault(); window.saveLedger();">
                 <input type="hidden" id="docId" value="">
                 
                 <div class="input-group three-cols">
