@@ -79,7 +79,7 @@
         </div>
     </div>
 
-    <div id="txnModal" class="txn-modal no-print" onclick="if(event.target===this)window.closeTxnForm()">
+    <div id="txnModal" class="txn-modal no-print care-entry-modal" onclick="if(event.target===this)window.closeTxnForm()">
     <div class="form-card">
         <form id="transaction-form" onsubmit="event.preventDefault();">
             <input type="hidden" id="txnDocId" value="">
@@ -176,8 +176,8 @@
                 </div>
             </div>
 
-            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
-                <button type="button" class="btn-outline" onclick="window.resetTxnForm()">Clear Form</button>
+            <div class="care-form-actions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">
+                <button type="button" class="btn-outline" onclick="window.closeTxnForm()">Cancel</button>
                 <button type="button" class="btn-primary" id="saveTxnBtn" onclick="window.saveTransaction()">Save Transaction</button>
             </div>
         </form>
