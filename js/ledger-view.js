@@ -205,5 +205,15 @@ export function initializeLedgerView(kind) {
         finally { refresh.disabled = false; }
     });
     root.querySelector('.head-actions')?.prepend(refresh);
+    // Retry a failed initial load when the cached module becomes visible again.
+    const view = root.closest('.view-section');
+    if (view) {
+        const observer = new MutationObserver(() => {
+            if (view.classList.contains('active') && !loaded && auth.currentUser) {
+                void loadLedger(auth.currentUser);
+            }
+        });
+        observer.observe(view, { attributes: true, attributeFilter: ['class'] });
+    }
     onAuthStateChanged(auth, user => loadLedger(user));
 }
