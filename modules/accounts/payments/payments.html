@@ -19,11 +19,11 @@
         <h2 style="margin: 0;">Payment Vouchers</h2>
     </div>
 
-    <div class="form-card no-print">
+    <button type="button" data-care-add id="payments-add">+ Add Payment</button><dialog class="care-entry-modal no-print" id="payments-editor" aria-labelledby="payments-title">
         <form class="care-entry-form" id="transaction-form" onsubmit="event.preventDefault();">
             <input type="hidden" id="txnDocId" value="">
             
-            <h4 style="color: var(--danger); margin: 0 0 16px 0; border-bottom: 1px solid var(--border); padding-bottom: 8px;">Log Payment Out</h4>
+            <header class="care-dialog-head"><i data-lucide="wallet" aria-hidden="true"></i><h3 id="payments-title">Payment Voucher</h3><button type="button" id="payments-close" aria-label="Close">×</button></header><div class="care-dialog-fields">
             
             <div class="input-group three-cols">
                 <div>
@@ -81,12 +81,11 @@
                 </div>
             </div>
 
-            <div style="text-align: right; margin-top: 24px;">
-                <button type="button" class="btn-outline" style="margin-right: 12px; padding: 14px 24px;" onclick="window.resetTxnForm()">Clear Form</button>
+            </div><div class="care-form-actions">
+                <button type="button" class="btn-outline" style="margin-right: 12px; padding: 14px 24px;" id="payments-cancel">Cancel</button>
                 <button type="button" class="btn-primary" id="saveTxnBtn" onclick="window.saveTransaction()">Save Payment</button>
             </div>
-        </form>
-    </div>
+        </form></dialog>
 
     <div class="table-container">
         
