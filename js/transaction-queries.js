@@ -8,7 +8,7 @@ import { collection, query, where, orderBy, documentId, startAfter, limit, getDo
 export async function readTransactionPage({ from, to, branch = '', pageSize = 25, cursor = null } = {}) {
     const uid = auth.currentUser?.uid;
     const profile = window.currentUser;
-    if (!uid || !profile || (profile.role !== 'admin' && !profile.branch)) throw Error('Branch access unavailable.');
+    if (!uid || !profile || !profile.role || (profile.role !== 'admin' && (!profile.branch || profile.branch === 'Unknown'))) throw Error('Branch access unavailable.');
     const role = profile.role;
     const assignedBranch = profile.branch;
     const effectiveBranch = role === 'admin' ? branch : assignedBranch;
