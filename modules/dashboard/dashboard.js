@@ -939,6 +939,10 @@ window.updateDashboardAppointmentSummary = function(range) {
 ------------------------------------------------------- */
 let dashboardRequestSequence = 0;
 const dashboardInFlightRequests = new Map();
+window.addEventListener('care:transactions-changed', () => {
+    dashboardInFlightRequests.clear();
+    ++dashboardRequestSequence;
+});
 window.fetchDashboardData = async function() {
     const uid = auth.currentUser?.uid;
     const profile = window.currentUser;
@@ -1085,7 +1089,7 @@ window.fetchDashboardData = async function() {
             for(let i=0;i<ids.length;i+=30){
                 const batch=ids.slice(i,i+30);
                 const snap=await sharedDashboardRead(['fee-reconcile',batch],()=>getDocs(query(collection(db,'transactions'),where('linkedAptId','in',batch),...(!admin?[where('branch','==',profile.branch)]:[]))));
-                if(requestSequence!==dashboardRequestSequence)return;
+                if(requestSequence!==dashboardRequestSequence || auth.currentUser?.uid !== uid || window.currentUser !== profile)return;
                 for(const doc of snap.docs){const d=doc.data();if(d.linkedPayrollId)continue;const records=linked.get(d.linkedAptId)||[];records.push(d);linked.set(d.linkedAptId,records);}
             }
         }catch(e){receiptsAvailable=false;console.error('Fee reconciliation unavailable',e);}
