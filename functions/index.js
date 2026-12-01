@@ -86,10 +86,15 @@ async function careProfile(request) {
   return { db, key, profile };
 }
 
+const SUPER_ADMIN_UID = '8N2qUVlwdUeuXXHTDDLQ5AYnsxq1';
+const SUPER_ADMIN_EMAIL = 'corebiq@gmail.com';
+function protectOwner(email, uid) {
+  if (email === SUPER_ADMIN_EMAIL || uid === SUPER_ADMIN_UID) throw new HttpsError('permission-denied', 'The Super Admin account is protected.');
+}
 async function requireAdmin(request) {
   const { db, key, profile } = await careProfile(request);
   if (profile?.role !== 'admin') throw new HttpsError('permission-denied', 'Only administrators can manage users.');
-  return { db, callerEmail: key };
+  return { db, callerEmail: key, isSuperAdmin: request.auth.uid === SUPER_ADMIN_UID && key === SUPER_ADMIN_EMAIL };
 }
 
 function managedProfileKey(value) {
@@ -166,9 +171,11 @@ exports.createLicensedBranch = onCall({region:'us-central1'}, async request=>{
 });
 
 exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db } = await requireAdmin(request);
+  const { db, isSuperAdmin } = await requireAdmin(request);
   const email = normalizeEmail(request.data?.email);
+  protectOwner(email);
   const { role, branch } = validateUserFields(request.data || {});
+  if (role === 'admin' && !isSuperAdmin) throw new HttpsError('permission-denied','Only Super Admin can create administrators.');
   if (role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   const password = request.data?.password;
   if (typeof password !== 'string' || password.length < 6) {
@@ -206,11 +213,13 @@ exports.createManagedUser = onCall({ region: 'us-central1' }, async request => {
 });
 
 exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db, callerEmail } = await requireAdmin(request);
+  const { db, callerEmail, isSuperAdmin } = await requireAdmin(request);
   const currentEmail = managedProfileKey(request.data?.currentEmail);
   const phoneOnly = currentEmail.startsWith('phone_') && !currentEmail.includes('@');
   const email = phoneOnly ? currentEmail : normalizeEmail(request.data?.email);
   preventSelfManagement(currentEmail, callerEmail);
+  protectOwner(currentEmail);
+  protectOwner(email);
   const { role, branch } = validateUserFields(request.data || {});
   const password = request.data?.password;
   if (password !== undefined && password !== '' && (typeof password !== 'string' || password.length < 6)) {
@@ -226,6 +235,8 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw new HttpsError('already-exists', 'A user profile already exists for this email.');
   }
   const existingData = profileSnapshot.data();
+  protectOwner(currentEmail, existingData.authUid);
+  if (!isSuperAdmin && (existingData.role === 'admin' || role === 'admin')) throw new HttpsError('permission-denied','Only Super Admin can manage administrators.');
   if (role === 'developer' || existingData.role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (phoneOnly) {
     if (role !== 'user' || password) {
@@ -248,6 +259,7 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw error;
   }
 
+  protectOwner(currentEmail, userRecord.uid);
   const authUpdate = {};
   if (email !== currentEmail) authUpdate.email = email;
   if (typeof password === 'string' && password) authUpdate.password = password;
@@ -281,14 +293,17 @@ exports.updateManagedUser = onCall({ region: 'us-central1' }, async request => {
 });
 
 exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
-  const { db, callerEmail } = await requireAdmin(request);
+  const { db, callerEmail, isSuperAdmin } = await requireAdmin(request);
   const email = managedProfileKey(request.data?.email);
   preventSelfManagement(email, callerEmail);
+  protectOwner(email);
   const profileRef = db.doc(`users/${email}`);
   const profileSnapshot = await profileRef.get();
   if (!profileSnapshot.exists) {
     throw new HttpsError('not-found', 'The user profile no longer exists.');
   }
+  protectOwner(email, profileSnapshot.data().authUid);
+  if (!isSuperAdmin && profileSnapshot.data().role === 'admin') throw new HttpsError('permission-denied','Only Super Admin can manage administrators.');
   if (profileSnapshot.data().role === 'developer') throw new HttpsError('permission-denied','Developer accounts require trusted provisioning.');
   if (profileSnapshot.data().role === 'admin') {
     await preventLastAdminRemoval(db, email);
@@ -306,6 +321,7 @@ exports.deleteManagedUser = onCall({ region: 'us-central1' }, async request => {
     throw error;
   }
 
+  protectOwner(email, userRecord.uid);
   try {
     await getAuth().deleteUser(userRecord.uid);
     await profileRef.delete();
