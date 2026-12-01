@@ -135,3 +135,29 @@
     padding: 15px;
   }
 }
+
+/* Shared company-style form system. Scoped to data entry, not document previews. */
+#main-content :is(.form-view form,.care-entry-form,.care-entry-modal form) {
+  font-family: Inter,system-ui,sans-serif;
+  color:#1e293b;
+}
+#main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(.form-label,label:not(:has(input[type=checkbox],input[type=radio]))) {
+  font-family:Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:500!important;line-height:1.5;color:#475569;
+}
+#main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=button],[type=submit]),select,textarea) {
+  box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;border:1px solid #dce1e8!important;border-radius:8px!important;background:#fff;font-family:Inter,system-ui,sans-serif!important;font-size:14px!important;font-weight:400;line-height:1.5;color:#1e293b;
+}
+#main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):focus-visible{outline:2px solid #205da8;outline-offset:1px}
+#main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input,select,textarea):is(:disabled,[readonly]){background:#f4f6f9;color:#64748b}
+#main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head){display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e2e8f0;color:#0b1f4b;padding:12px 16px}
+#main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head) :is(h2,h3,h4){font:600 18px/1.4 Inter,system-ui,sans-serif;margin:0}
+#main-content .care-entry-modal .care-form-actions{display:flex!important;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px!important;padding:12px 16px;background:#fff;border-top:1px solid #e2e8f0}
+#main-content .care-entry-modal .care-form-actions button{min-height:44px;border-radius:6px!important;font:600 13px/1.4 Inter,system-ui,sans-serif}
+@media(max-width:767px){
+ #main-content .care-entry-modal{position:fixed!important;inset:0!important;padding:0!important;z-index:1500}
+ #main-content .care-entry-modal > :is(.modal-box,.modal-container,.patient-modal-content,.txn-modal-content){width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important}
+ #main-content .care-entry-modal :is(.modal-head,.modal-header,.patient-modal-heading,.txn-modal-head){position:sticky;top:0;z-index:2;flex-shrink:0}
+ #main-content .care-entry-modal .modal-body,#main-content .care-entry-modal .patient-modal-content > form{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #main-content .care-entry-modal .care-form-actions{position:sticky;bottom:0;z-index:2;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-bottom:0}
+ #main-content :is(.form-view form,.care-entry-form,.care-entry-modal) :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px!important}
+}
