@@ -37,6 +37,12 @@
 
     <div class="form-card">
         <form id="company-overview-form">
+            <header class="company-edit-header" hidden>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h.01M16 7h.01M8 12h.01M16 12h.01"/></svg>
+                <h2 id="company-edit-title">Edit Company</h2>
+                <button type="button" class="company-edit-close" aria-label="Close company form" onclick="window.cancelCompanyEdit()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </header>
+            <div class="company-form-body">
             <section class="company-form-section" aria-labelledby="general-info-heading">
                 <h2 class="section-header" id="general-info-heading">
                     <span class="material-symbols-rounded" aria-hidden="true">domain</span>
@@ -237,11 +243,12 @@
                 </div>
             </section>
 
+            </div>
             <footer id="save-actions" class="company-form-footer" hidden>
                 <button type="button" class="company-button company-button-secondary" onclick="window.cancelCompanyEdit()">Cancel</button>
                 <button type="button" id="saveCompanyBtn" class="company-button company-button-primary" onclick="window.saveCompanyDetails()">
                     <span class="material-symbols-rounded" aria-hidden="true">save</span>
-                    <span id="save-company-label">Save changes</span>
+                    <span id="save-company-label">Save</span>
                 </button>
             </footer>
         </form>
