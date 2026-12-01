@@ -254,9 +254,10 @@ body{margin:0!important;padding:0!important}
         resize:none;
         width:min(92vw,360px);
         height:min(76dvh,560px);
+        min-height:0;
+        max-height:calc(100dvh - 32px);
     }
     #invoice-frame{height:calc(100dvh - 160px);min-height:320px}
-    #calc-popup-container{min-height:0;max-height:calc(100dvh - 32px)}
     .sales-trend-heading{align-items:flex-start}
     .sales-trend-chart{height:170px}
     .email-module-container{height:calc(100dvh - 230px);min-height:360px}
@@ -277,7 +278,7 @@ body{margin:0!important;padding:0!important}
     border: 0;
     box-shadow: none;
 }
-#app-container .dashboard-header .header-actions { margin-left: auto; }
+#app-container .dashboard-header .header-actions { margin-left: auto; gap: 6px; }
 #app-container .dashboard-header .profile-button {
     width: 44px;
     height: 44px;
@@ -289,7 +290,6 @@ body{margin:0!important;padding:0!important}
     #app-container .dashboard-header { padding: 9px 16px; }
 }
 
-#app-container .dashboard-header .header-actions { gap: 6px; }
 #app-container .header-actions .module-search {
     position: static;
     width: 44px;
