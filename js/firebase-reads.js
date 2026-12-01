@@ -5,8 +5,27 @@ import { collection, getDocs, query, where, orderBy } from 'https://www.gstatic.
 const pending = new Map();
 const directoryCache = new Map();
 const DIRECTORY_TTL = 30000;
-auth.onAuthStateChanged(() => directoryCache.clear());
-window.addEventListener('care:directory-changed', () => directoryCache.clear());
+let directoryGeneration = 0;
+function invalidateDirectory() {
+    directoryGeneration++;
+    directoryCache.clear();
+}
+auth.onAuthStateChanged(() => {
+    pending.clear();
+    invalidateDirectory();
+});
+window.addEventListener('care:directory-changed', () => {
+    invalidateDirectory();
+    pending.clear();
+});
+window.addEventListener('care:transactions-changed', () => {
+    // Do not reuse a pre-mutation in-flight snapshot for a post-mutation refresh.
+    for (const key of pending.keys()) {
+        const scope = JSON.parse(key);
+        const readKey = scope[3];
+        if (Array.isArray(readKey) && readKey[0] === 'ledger-transactions') pending.delete(key);
+    }
+});
 function directoryRead(key, loader) {
     const uid = auth.currentUser?.uid;
     const profile = window.currentUser;
@@ -16,8 +35,9 @@ function directoryRead(key, loader) {
     for (const [k, entry] of directoryCache) if (entry.expires <= now) directoryCache.delete(k);
     const cached = directoryCache.get(scoped);
     if (cached) return Promise.resolve(cached.snapshot);
+    const generation = directoryGeneration;
     return sharedRead(key, loader).then(snapshot => {
-        if (auth.currentUser?.uid === uid && window.currentUser === profile) directoryCache.set(scoped, { snapshot, expires: Date.now() + DIRECTORY_TTL });
+        if (generation === directoryGeneration && auth.currentUser?.uid === uid && window.currentUser === profile) directoryCache.set(scoped, { snapshot, expires: Date.now() + DIRECTORY_TTL });
         return snapshot;
     });
 }
