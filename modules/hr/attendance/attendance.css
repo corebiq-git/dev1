@@ -437,3 +437,13 @@
 #attendance-module button[onclick*="openLeaveModal"],#attendance-module button[onclick*="openBulk"]{background:#EEF0F4!important;color:#0B1F4B!important;border:1px solid #DCE3ED!important;box-shadow:none!important}
 
 #attendance-module .attendance-view-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+
+/* Mark attendance: compact shared-style mobile entry form. */
+#attModal .modal-header h3{display:flex;align-items:center;gap:8px}
+#attModal .modal-header h3 svg{width:20px;height:20px}
+#attModal .care-form-actions>button{border-radius:2px!important;box-shadow:none!important}
+@media screen and (max-width:768px){
+ #attModal .modal-body .input-group{gap:8px!important;margin-bottom:10px!important}
+ #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:#fff;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-top:12px!important;padding:12px 0 max(8px,env(safe-area-inset-bottom));}
+ #attModal .care-form-actions>button{width:100%!important;min-width:0!important;min-height:44px;justify-content:center;white-space:normal;font-size:13px!important;padding:8px!important}
+}
