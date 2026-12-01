@@ -56,6 +56,8 @@ function renderWorkspace(data) {
         form.elements.namedItem('notice').value = data.adminNotice || '';
     }
     byId('sections').hidden = false;
+    mountDateMigration();
+    if (data.role !== 'admin') byId('date-migration')?.remove();
 }
 
 function showUsage(usage) {
@@ -213,6 +215,47 @@ async function refreshApprovals() {
 }
 
 refreshApproval.addEventListener('click', refreshApprovals);
+
+
+function mountDateMigration() {
+    if (workspace?.role !== 'admin' || window.currentUser?.role !== 'admin' || byId('date-migration')) return;
+    const panel = document.createElement('section');
+    panel.id = 'developer-date-migration';
+    panel.className = 'developer-card developer-wide';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Transaction Date Migration';
+    const info = document.createElement('p');
+    info.textContent = 'Audit 100 records per batch. Reads and writes count toward Firestore usage. Back up the database before applying changes.';
+    const status = document.createElement('pre');
+    status.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+    status.setAttribute('role','status');
+    const button = label => { const b = document.createElement('button'); b.type='button'; b.className='developer-action'; b.textContent=label; return b; };
+    const dry = button('Start dry run'), next = button('Next batch'), apply = button('Start migration');
+    next.disabled = apply.disabled = true;
+    let cursor = null, mode = false, busy = false, audited = false;
+    let totals;
+    const reset = () => { cursor=null; totals={scanned:0,correct:0,missing:0,updated:0,invalid:0,conflicts:0}; };
+    async function step() {
+        if (busy || workspace?.role !== 'admin' || window.currentUser?.role !== 'admin') return;
+        busy=true; dry.disabled=next.disabled=apply.disabled=true;
+        status.textContent='Checking batch…';
+        try {
+            const { migrateTransactionDates } = await import('../../../js/transaction-date-migration.js');
+            const report = await migrateTransactionDates({apply:mode,after:cursor});
+            cursor=report.nextCursor;
+            for(const key of Object.keys(totals)) totals[key]+=Array.isArray(report[key])?report[key].length:report[key];
+            status.textContent=JSON.stringify({mode:mode?'Migration':'Dry run',...totals,cursor,invalidIds:report.invalid,conflictIds:report.conflicts,errors:report.errors,complete:report.done},null,2);
+            if(!mode && report.done && !report.errors.length) audited=totals.invalid===0 && totals.conflicts===0;
+            next.disabled=report.done;
+        } catch(error) { status.textContent=error.message || 'Batch failed.'; next.disabled=false; }
+        finally { busy=false; dry.disabled=false; apply.disabled=!audited || mode; }
+    }
+    dry.onclick=()=>{if(busy)return;mode=false;audited=false;reset();void step();};
+    next.onclick=()=>void step();
+    apply.onclick=()=>{if(busy||!audited)return;if(!window.confirm('Confirm backup is complete and apply missing date keys?'))return;mode=true;reset();void step();};
+    panel.append(heading,info,dry,next,apply,status);
+    byId('sections').append(panel);
+}
 
 try {
     renderWorkspace((await load()).data);
