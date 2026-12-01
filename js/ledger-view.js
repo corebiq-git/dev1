@@ -59,6 +59,30 @@ export function initializeLedgerView(kind) {
     elements.to.value = today;
 
     let records = [];
+    let indexedRecords = [];
+    let suspected = new Set();
+    let page = 0;
+    const pageSize = 25;
+    let searchTimer;
+    function rebuildIndex() {
+        indexedRecords = records.map(item => {
+            const data = item.data;
+            return {...item, date: normalizeDateKey(data.date),
+                type: String(data.type || '').toLowerCase(),
+                branch: String(data.branch || '').toLowerCase(),
+                searchable: [data.name,data.mobile,data.txnId,data.ref,data.notes,data.branch].map(v => String(v ?? '')).join(' ').toLowerCase()};
+        }).sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.data.txnId || '').localeCompare(String(a.data.txnId || '')));
+        const groups = new Map();
+        for (const {id,data} of records) {
+            const ref = String(data.ref || '').trim().toLowerCase();
+            if (!ref || ['auto-bill','cash','na','n/a','-'].includes(ref)) continue;
+            const key = JSON.stringify([data.branch,data.type,data.mode].map(v => String(v || '').trim().toLowerCase()).concat(ref));
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(id);
+        }
+        suspected = new Set([...groups.values()].filter(g => g.length > 1).flat());
+        page = 0;
+    }
     let loaded = false;
     let activeUid = null;
     let loadVersion = 0;
@@ -69,20 +93,10 @@ export function initializeLedgerView(kind) {
         const type = elements.type.value.toLowerCase();
         const branch = elements.branch.value;
         const term = elements.search.value.trim().toLowerCase();
-        const visible = records.filter(({ data }) => {
-            const date = normalizeDateKey(data.date);
-            if (!date) return false;
-            const searchable = `${data.name || ''} ${data.mobile || ''} ${data.txnId || ''} ${data.ref || ''} ${data.notes || ''} ${data.branch || ''}`.toLowerCase();
-            return (!from || date >= from)
-                && (!to || date <= to)
-                && (!type || String(data.type || '').toLowerCase() === type)
-                && (!branch || String(data.branch || '').toLowerCase() === branch)
-                && (!term || searchable.includes(term));
-        });
-        visible.sort((a, b) =>
-            normalizeDateKey(b.data.date).localeCompare(normalizeDateKey(a.data.date))
-            || String(b.data.txnId || '').localeCompare(String(a.data.txnId || ''))
-        );
+        const visible = indexedRecords.filter(item => item.date
+            && (!from || item.date >= from) && (!to || item.date <= to)
+            && (!type || item.type === type) && (!branch || item.branch === branch)
+            && (!term || item.searchable.includes(term)));
 
         const toPaise = value => {
             if (value == null || value === '') return 0;
@@ -103,25 +117,21 @@ export function initializeLedgerView(kind) {
         elements.balance.textContent = validTotals ? currency((inPaise - outPaise) / 100) : 'Review required';
         elements.balance.title = 'Net movement of filtered transactions; excludes opening balance.';
         // Flag potential duplicates across the loaded branch-scoped ledger, including other dates.
-        const referenceGroups = new Map();
-        for (const { id, data } of records) {
-            const ref = String(data.ref || '').trim().toLowerCase();
-            if (!ref || ['auto-bill', 'cash', 'na', 'n/a', '-'].includes(ref)) continue;
-            const key = JSON.stringify([String(data.branch || '').trim().toLowerCase(), String(data.type || '').trim().toLowerCase(), String(data.mode || '').trim().toLowerCase(), ref]);
-            const group = referenceGroups.get(key) || [];
-            group.push(id);
-            referenceGroups.set(key, group);
-        }
-        const suspected = new Set([...referenceGroups.values()].filter(group => group.length > 1).flat());
         const flagged = visible.filter(item => suspected.has(item.id)).length;
         elements.count.textContent = `${visible.length} record${visible.length === 1 ? '' : 's'}${flagged ? ' · ' + flagged + ' repeated-reference records — review required' : ''}`;
         elements.count.title = flagged ? 'Repeated references are potential duplicates, not confirmed duplicates. Totals include all records.' : '';
 
+        const pages = Math.max(1, Math.ceil(visible.length / pageSize));
+        page = Math.min(page, pages - 1);
+        previous.disabled = page === 0;
+        next.disabled = page >= pages - 1;
+        pageLabel.textContent = `Page ${page + 1} of ${pages}`;
+        pager.hidden = pages === 1;
         if (!visible.length) {
             elements.body.innerHTML = `<tr><td colspan="7" class="empty">${records.length ? 'No transactions match these filters.' : `No ${kind} transactions found.`}</td></tr>`;
             return;
         }
-        elements.body.innerHTML = visible.map(({ id, data }) => {
+        elements.body.innerHTML = visible.slice(page * pageSize, (page + 1) * pageSize).map(({ id, data }) => {
             const amounts = getLedgerAmounts(data);
             return `<tr>
             <td><strong>${escapeHtml(data.date || '—')}</strong><br><span style="color:#64748b;font-size:10px">${escapeHtml(data.txnId || '—')}</span></td>
@@ -135,6 +145,21 @@ export function initializeLedgerView(kind) {
         }).join('');
     }
 
+    const pager = document.createElement('div');
+    pager.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px';
+    const previous = document.createElement('button');
+    const next = document.createElement('button');
+    const pageLabel = document.createElement('span');
+    for (const button of [previous,next]) { button.type = 'button'; button.className = 'ledger-btn'; }
+    previous.textContent = 'Previous';
+    next.textContent = 'Next';
+    previous.addEventListener('click', () => { if (page > 0) { page--; render(); } });
+    next.addEventListener('click', () => { page++; render(); });
+    pager.append(previous,pageLabel,next);
+    const table = elements.body.closest('table');
+    if (table) table.insertAdjacentElement('afterend',pager);
+    else root.appendChild(pager);
+    pager.hidden = true;
     const previousClear = window.clearLedgerFilters;
     window.clearLedgerFilters = requestedKind => {
         if (requestedKind !== kind) return previousClear?.(requestedKind);
@@ -143,6 +168,7 @@ export function initializeLedgerView(kind) {
         elements.type.value = '';
         elements.branch.value = '';
         elements.search.value = '';
+        clearTimeout(searchTimer); page = 0;
         render();
     };
     window.openView = target => {
@@ -150,20 +176,25 @@ export function initializeLedgerView(kind) {
     };
 
     [elements.from, elements.to, elements.type, elements.branch, elements.search].forEach(control => {
-        control.addEventListener(control === elements.search ? 'input' : 'change', render);
+        control.addEventListener(control === elements.search ? 'input' : 'change', () => {
+            clearTimeout(searchTimer);
+            page = 0;
+            if (control === elements.search) searchTimer = setTimeout(render, 300);
+            else render();
+        });
     });
 
     async function loadLedger(user, force = false) {
         if (!user) {
             ++loadVersion; activeUid = null; loaded = false; records = [];
-            render();
+            rebuildIndex(); render();
             elements.body.innerHTML = '<tr><td colspan="7" class="empty error">Sign in to view ledger transactions.</td></tr>';
             return;
         }
         if (!force && loaded && activeUid === user.uid) return;
         activeUid = user.uid;
         const version = ++loadVersion;
-        records = []; render();
+        records = []; rebuildIndex(); render();
         loaded = true;
         elements.body.innerHTML = '<tr><td colspan="7" class="empty">Loading transactions…</td></tr>';
         try {
@@ -174,6 +205,7 @@ export function initializeLedgerView(kind) {
             records = snapshot.docs
                 .map(document => ({ id: document.id, data: document.data() }))
                 .filter(record => belongsInLedger(record.data, kind) && ['receipt','payment','expense'].includes(String(record.data.type || '').trim().toLowerCase()));
+            rebuildIndex();
             const branches = [...new Set(records.map(record => String(record.data.branch || '').trim()).filter(Boolean))]
                 .sort((a, b) => a.localeCompare(b));
             const selectedBranch = elements.branch.value;
@@ -219,7 +251,7 @@ export function initializeLedgerView(kind) {
         ++loadVersion;
         loaded = false;
         records = [];
-        render();
+        rebuildIndex(); render();
         if (view?.classList.contains('active') && auth.currentUser) {
             void loadLedger(auth.currentUser, true);
         }
