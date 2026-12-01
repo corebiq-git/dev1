@@ -51,7 +51,7 @@
                 <iframe
                     loading="lazy" src="modules/crm/public-booking/public-booking.html"
                     title="Public appointment booking page"
-                    style="display:block;width:100%;height:calc(100vh - 112px);min-height:640px;border:0;border-radius:16px;background:#f7f7fb"
+                    style="display:block;width:100%;height:calc(100dvh - 160px);min-height:320px;border:0;border-radius:16px;background:#f7f7fb"
                 ></iframe>
             </div>
             <div id="view-email" class="view-section">
@@ -141,39 +141,5 @@
 <script src="js/care-loader.js"></script>
 <script type="module" src="js/index.js"></script>
 
-<style>
-#care-install-card{position:fixed;inset:auto 16px calc(80px + env(safe-area-inset-bottom,0px)) 16px;margin:0 auto;max-width:380px;width:auto;box-sizing:border-box;background:#fff;color:#243247;border:1px solid #dce3eb;border-radius:16px;padding:18px;box-shadow:0 12px 40px #172b4d30;z-index:10000;font:14px Inter,system-ui,sans-serif}
-#care-install-card[hidden]{display:none}
-#care-install-card .install-head,#care-install-card .install-actions{display:flex;align-items:center;gap:12px}
-#care-install-card .install-head img{width:48px;height:48px;border-radius:10px}
-#care-install-card .install-actions button{flex:1;min-height:44px;border:1px solid #205da8;border-radius:6px;background:white;color:#205da8;font:inherit;cursor:pointer}
-#care-install-card #care-install-confirm{background:#205da8;color:white}
-#care-install-card p{margin:12px 0;line-height:1.5}
-</style>
-<section id="care-install-card" hidden role="region" aria-label="Install Stracare app">
-<div class="install-head"><img src="assets/app-icon.png?v=1.001" alt=""><div><strong>Install Stracare</strong><div style="color:#64748b;font-size:12px">Powered by COREBIQ</div></div></div>
-<p id="care-install-description">Install the app for quick access from your home screen.</p>
-<div class="install-actions"><button type="button" id="care-install-dismiss">Not now</button><button type="button" id="care-install-confirm">Install App</button></div>
-</section>
-<script>
-(()=>{
- let deferred=null;
- const card=document.getElementById('care-install-card'),confirm=document.getElementById('care-install-confirm'),description=document.getElementById('care-install-description');
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- let dismissed=false;
- try{dismissed=sessionStorage.getItem('care-install-dismissed')==='1'}catch{}
- const hide=()=>{card.hidden=true};
- const show=()=>{if(!standalone()&&!dismissed)card.hidden=false};
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferred=event;show()});
- window.addEventListener('appinstalled',()=>{deferred=null;hide()});
- document.getElementById('care-install-dismiss').onclick=()=>{dismissed=true;try{sessionStorage.setItem('care-install-dismissed','1')}catch{}hide()};
- confirm.onclick=async()=>{
- if(!deferred){description.textContent='Open your browser menu and choose Add to Home Screen or Install app, if available.';return}
- const prompt=deferred;deferred=null;confirm.disabled=true;
- try{await prompt.prompt();await prompt.userChoice;hide()}catch{description.textContent='Use your browser menu to install the app.'}finally{confirm.disabled=false}
- };
- if(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!standalone()){confirm.textContent='How to install';confirm.onclick=()=>{description.textContent='In Safari, tap Share, then Add to Home Screen.'};show()}
-})();
-</script>
 </body>
 </html>
