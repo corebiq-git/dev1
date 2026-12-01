@@ -224,5 +224,13 @@ export function initializeLedgerView(kind) {
             void loadLedger(auth.currentUser, true);
         }
     });
+    // Refresh on returning to a visible ledger after a bounded interval.
+    let lastForegroundCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || !view?.classList.contains('active') || !auth.currentUser) return;
+        if (Date.now() - lastForegroundCheck < 60000) return;
+        lastForegroundCheck = Date.now();
+        void loadLedger(auth.currentUser, true);
+    });
     onAuthStateChanged(auth, user => loadLedger(user));
 }
