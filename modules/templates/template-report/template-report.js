@@ -58,7 +58,8 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
             try {
                 await printA4Document(
                     document.querySelector('#report-module .a4-canvas'),
-                    new URL('./template-report.css', import.meta.url).href
+                    new URL('./template-report.css', import.meta.url).href,
+                    { flattenControls: true }
                 );
             } catch (error) {
                 console.error('Could not print the report:', error);
@@ -94,7 +95,8 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
             try {
                 await downloadA4WordDocument(
                     document.querySelector('#report-module .a4-canvas'),
-                    'Physiotherapy_Report.doc'
+                    'Physiotherapy_Report.doc',
+                    new URL('./template-report.css', import.meta.url).href
                 );
             } catch (error) {
                 console.error('Report Word download failed:', error);
