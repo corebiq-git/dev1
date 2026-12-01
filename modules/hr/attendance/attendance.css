@@ -444,6 +444,6 @@
 #attModal .care-form-actions>button{border-radius:2px!important;box-shadow:none!important}
 @media screen and (max-width:768px){
  #attModal .modal-body .input-group{gap:8px!important;margin-bottom:10px!important}
- #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:#fff;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-top:12px!important;padding:12px 0 max(8px,env(safe-area-inset-bottom));}
- #attModal .care-form-actions>button{width:100%!important;min-width:0!important;min-height:44px;justify-content:center;white-space:normal;font-size:13px!important;padding:8px!important}
+ #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:#fff;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm,8px)!important;margin-top:var(--space-md,12px)!important;padding:var(--space-md,12px) 0 max(8px,env(safe-area-inset-bottom));}
+ #attModal .care-form-actions>button{width:100%!important;min-width:0!important;min-height:var(--button-height,44px);justify-content:center;white-space:normal;font-size:var(--font-button,14px)!important;padding:8px!important}
 }
