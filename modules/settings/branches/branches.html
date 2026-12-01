@@ -25,9 +25,9 @@
     </div>
 
     <!-- Top Full Length Form -->
-    <div class="form-card" hidden>
-        <div class="branch-form-heading">
-            <h3>Branch Details</h3>
+    <div class="form-card care-branch-editor" hidden>
+        <div class="branch-form-heading care-dialog-head"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 12h2M14 12h2"/></svg>
+            <h3>Branch Details</h3><button type="button" aria-label="Close branch form" onclick="if(!document.getElementById('saveBranchBtn').disabled)window.toggleEditMode(false)">×</button>
             <!-- SECURITY: Hidden for non-admins -->
             <button type="button" class="icon-btn" id="editBranchBtnForm" hidden onclick="window.addBranch()" title="Add Branch" aria-label="Add Branch">
                 <span class="material-symbols-rounded" style="font-size: 18px;">add</span>
@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            <div id="save-actions" style="display: none; margin-top: 24px; text-align: right;">
+            <div class="care-form-actions" id="save-actions" style="display: none; margin-top: 24px; text-align: right;">
                 <button type="button" class="btn-outline" onclick="window.toggleEditMode(false)" style="margin-right: 12px;">Cancel</button>
                 <button type="button" class="btn-primary" id="saveBranchBtn" onclick="window.saveBranch()">Save Branch</button>
             </div>
