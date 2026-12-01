@@ -1,8 +1,9 @@
+import { patientAppointmentPages } from '../../../js/appointment-queries.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from '../../../js/firebase-config.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
-import { collection, getDocs, limit, query, where, startAfter } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, getDocs, limit, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 const root=document.getElementById('corebiq-ai');
 const searchInput=document.getElementById('aiPatientSearch');
@@ -92,14 +93,12 @@ function renderSuggestions(matches){
 async function loadPatientAppointments(patient,version){
   const summary={due:0,completedCount:0,total:0,lastService:null,upcoming:null,recent:[]};
   if(!patient.mobile)return summary;
-  const constraints=[where('mobile','==',String(patient.mobile))];
-  const branch=activeUser.role==='admin'?patient.branch:activeUser.branch;
-  if(branch)constraints.push(where('branch','==',branch));
+  const readPage=patientAppointmentPages({mobile:String(patient.mobile),adminBranch:patient.branch,profile:activeUser});
   const today=new Date();
   today.setHours(0,0,0,0);
   let cursor=null;
   while(version===searchVersion && root.isConnected){
-    const snapshot=await getDocs(query(collection(db,'appointments'),...constraints,...(cursor?[startAfter(cursor)]:[]),limit(100)));
+    const snapshot=await readPage(cursor);
     if(version!==searchVersion || !root.isConnected)return null;
     for(const doc of snapshot.docs){
       const appointment={id:doc.id,...doc.data()};
