@@ -2,7 +2,7 @@ import '../../../js/corebiq-locale.js';
 import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { auth } from '../../../js/firebase-config.js';
         import { db } from '../../../js/firebase-config.js'; 
-        import { collection, query, where, getDocs, orderBy, startAt, endAt, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, orderBy, startAt, endAt, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.qrPatientsCache = {};
 
@@ -111,8 +111,15 @@ import { auth } from '../../../js/firebase-config.js';
                     if (window.currentUser && window.currentUser.role !== 'admin') {
                         aptsQ = query(collection(db, "appointments"), where("mobile", "==", pData.mobile), where("branch", "==", window.currentUser.branch));
                     }
-                    const aptsSnap = await getDocs(aptsQ);
-                    aptsSnap.forEach(doc => { opBalance += parseFloat(doc.data().balance) || 0; });
+                    // Preserve legacy numeric-string balances while bounding each response.
+                    let cursor = null;
+                    while (isCurrent()) {
+                        const page = await getDocs(query(aptsQ, ...(cursor ? [startAfter(cursor)] : []), limit(100)));
+                        if (!isCurrent()) return;
+                        page.forEach(doc => { opBalance += parseFloat(doc.data().balance) || 0; });
+                        if (page.size < 100) break;
+                        cursor = page.docs[page.docs.length - 1];
+                    }
                     
                     if (!isCurrent()) return;
                     document.getElementById('qrAmount').value = opBalance > 0 ? opBalance.toFixed(2) : '';
