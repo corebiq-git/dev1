@@ -160,10 +160,8 @@ import '../../../js/corebiq-locale.js';
 
             // ROLE-BASED ACCESS CONTROL (RBAC)
             // If the user is NOT an admin, hide the edit button so they cannot modify the profile
-            if (window.currentUser && window.currentUser.role !== 'admin') {
-                const editBtn = document.getElementById('editCompanyBtn');
-                if(editBtn) editBtn.style.display = 'none';
-            }
+            const editBtn = document.getElementById('editCompanyBtn');
+            if(editBtn) editBtn.hidden = window.currentUser?.role !== 'admin';
         };
 
         window.loadCompanyData();
@@ -172,6 +170,7 @@ import '../../../js/corebiq-locale.js';
         window.companyOriginalValues = null;
 
         window.toggleEditMode = function(editing) {
+            if (window.currentUser?.role !== 'admin') return;
             const inputs = document.querySelectorAll('#company-overview-form .readonly-input');
             const saveActions = document.getElementById('save-actions');
             const editButton = document.getElementById('editCompanyBtn');
@@ -191,6 +190,7 @@ import '../../../js/corebiq-locale.js';
 
             saveActions.hidden = !isEditing;
             editButton.hidden = isEditing;
+            document.getElementById('company-module').classList.toggle('company-editing', isEditing);
         };
 
         window.cancelCompanyEdit = function() {
@@ -208,6 +208,7 @@ import '../../../js/corebiq-locale.js';
 
         // --- 3. SAVE DATA TO FIREBASE ---
         window.saveCompanyDetails = async function() {
+            if (window.currentUser?.role !== 'admin') return;
             const btn = document.getElementById('saveCompanyBtn');
             const saveLabel = document.getElementById('save-company-label');
             saveLabel.innerText = "Saving...";
