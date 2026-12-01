@@ -1,8 +1,11 @@
 import {
     collection,
+    query,
     doc,
     getDoc,
-    getDocs,
+    getDocsFromServer,
+    limit,
+    startAfter,
     runTransaction,
     serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
@@ -45,13 +48,22 @@ async function initializeCounter(db, collectionName, prefix) {
     const currentCounter = await getDoc(counterRef);
     if (currentCounter.exists()) return;
 
-    const existingDocuments = await getDocs(collection(db, collectionName));
-    const lastIssued = existingDocuments.docs.reduce((highest, snapshot) => {
-        const source = sourceField ? snapshot.data()[sourceField] : snapshot.id;
-        const legacy = {branches:['BRA','-',4],staff:['STA','-',4],ledgers:['LD/COREBIQ','/',3]}[collectionName];
-        const number = parseDocumentId(source, prefix, separator, minDigits) ?? (legacy ? parseDocumentId(source, ...legacy) : null);
-        return number === null ? highest : Math.max(highest, number);
-    }, 0);
+    let lastIssued = 0;
+    let cursor = null;
+    const legacy = {branches:['BRA','-',4],staff:['STA','-',4],ledgers:['LD/COREBIQ','/',3]}[collectionName];
+    while (true) {
+        const page = await getDocsFromServer(query(collection(db, collectionName), ...(cursor ? [startAfter(cursor)] : []), limit(200)));
+        for (const snapshot of page.docs) {
+            const source = sourceField ? snapshot.data()[sourceField] : snapshot.id;
+            const number = parseDocumentId(source, prefix, separator, minDigits) ?? (legacy ? parseDocumentId(source, ...legacy) : null);
+            if (number !== null) {
+                if (!Number.isSafeInteger(number)) throw new Error('Unsafe existing document ID.');
+                lastIssued = Math.max(lastIssued, number);
+            }
+        }
+        if (page.size < 200) break;
+        cursor = page.docs[page.docs.length - 1];
+    }
 
     await runTransaction(db, async transaction => {
         const counter = await transaction.get(counterRef);
@@ -67,6 +79,14 @@ async function initializeCounter(db, collectionName, prefix) {
             }
         }
     });
+}
+
+// Explicit maintenance entry point: initialize one missing counter at a time.
+// Run with authorized administrator credentials and pause legacy imports/writes.
+export async function initializeMissingDocumentIdCounter(db, collectionName) {
+    const config = DOCUMENT_ID_CONFIG.find(item => item.collection === collectionName);
+    if (!config) throw new Error('Unknown document ID collection.');
+    await initializeCounter(db, config.collection, config.prefix);
 }
 
 const counterInitialization = new WeakMap();
@@ -100,7 +120,7 @@ export async function reserveNextDocumentIds(db, collectionName, prefix, count =
     const counterRef = doc(db, 'id_counters', collectionName);
     if (!(await getDoc(counterRef)).exists()) {
         if (!canInitialize) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to open the dashboard once.`);
+            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
         }
         await initializeCounter(db, collectionName, prefix);
     }
@@ -109,12 +129,13 @@ export async function reserveNextDocumentIds(db, collectionName, prefix, count =
     return runTransaction(db, async transaction => {
         const counter = await transaction.get(counterRef);
         if (!counter.exists()) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to open the dashboard once.`);
+            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
         }
         const lastIssued = Number(counter.data().lastIssued);
         if (!Number.isSafeInteger(lastIssued) || lastIssued < 0) {
             throw new Error(`The ${collectionName} ID counter is invalid.`);
         }
+        if (!Number.isSafeInteger(lastIssued + count)) throw new Error('Document ID counter exhausted.');
         const first = lastIssued + 1;
         transaction.update(counterRef, {
             lastIssued: lastIssued + count,
@@ -132,7 +153,7 @@ export async function getNextDocumentIdPreview(db, collectionName, prefix, canIn
     let counter = await getDoc(counterRef);
     if (!counter.exists()) {
         if (!canInitialize) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to open the dashboard once.`);
+            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
         }
         await initializeCounter(db, collectionName, prefix);
         counter = await getDoc(counterRef);
@@ -163,7 +184,7 @@ export async function advanceDocumentIdCounter(db, collectionName, prefix, ids, 
     const counterRef = doc(db, 'id_counters', collectionName);
     if (!(await getDoc(counterRef)).exists()) {
         if (!canInitialize) {
-            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to open the dashboard once.`);
+            throw new Error(`Sequential IDs for ${collectionName} are not initialized. Ask an administrator to initialize this counter.`);
         }
         await initializeCounter(db, collectionName, prefix);
     }
