@@ -203,7 +203,7 @@ async function searchPatients(submit=false){
   results.hidden=true;
   loading.hidden=true;
   searchButton.disabled=!activeUser;
-  if(!activeUser)return;
+  if(!activeUser||!root.isConnected)return;
   if(value.length<2||(/^\+?[\d\s()-]+$/.test(value)&&indianMobileDigits(value).length!==10)){
     if(submit)setError('Enter at least two letters or a complete 10-digit mobile number.');
     return;
@@ -243,11 +243,12 @@ suggestions.addEventListener('click',event=>{
   const patient=visiblePatients[Number(button.dataset.patientIndex)];
   if(patient)selectPatient(patient);
 });
-document.addEventListener('click',event=>{
+const outsideClick=event=>{
   if(!root.contains(event.target))suggestions.classList.remove('show');
-});
+};
+document.addEventListener('click',outsideClick);
 
-onAuthStateChanged(auth,user=>{
+const unsubscribeAuth=onAuthStateChanged(auth,user=>{
   searchVersion++;
   lastSearch=null;
   activeUser=user?window.currentUser:null;
@@ -259,3 +260,17 @@ onAuthStateChanged(auth,user=>{
     setError('Sign in to Care to use the patient assistant.');
   }
 });
+
+// Release global listeners and pending work when the shell removes this module.
+const lifecycleObserver=new MutationObserver(()=>{
+  if(root.isConnected)return;
+  lifecycleObserver.disconnect();
+  document.removeEventListener('click',outsideClick);
+  unsubscribeAuth();
+  clearTimeout(searchTimer);
+  searchVersion++;
+  lastSearch=null;
+  visiblePatients=[];
+  activeUser=null;
+});
+lifecycleObserver.observe(document.body,{childList:true,subtree:true});
