@@ -184,7 +184,7 @@
 
 /* Root mobile action pair: only explicit two-button entry footers. */
 @media(max-width:767px){
- #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions):has(>button:first-child:nth-last-child(2)):not(:has(>button[hidden])){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
+ #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions):has(>button:first-child:nth-last-child(2)):not([hidden]):not(:has(>button[hidden])){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
  #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions):has(>button:first-child:nth-last-child(2))>button{width:100%!important;min-width:0!important;min-height:44px;border-radius:2px!important;margin:0!important;padding:10px 6px!important;white-space:normal;line-height:1.25}
  #main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions):has(>button:first-child:nth-last-child(2)){position:sticky;bottom:0;z-index:3;background:white}
 }
@@ -198,3 +198,6 @@
 #main-content .care-date-display>input[type=date]::-webkit-datetime-edit-text{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important}
 #main-content .care-date-display>.care-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font:400 14px/1.4 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden}
 @media(max-width:767px){#main-content .care-date-display>.care-date-text{font-size:16px}}
+
+/* Respect closed editors and inline visibility toggles before applying action layout. */
+#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[hidden],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display: none"],#main-content :is(.care-form-actions,.company-form-footer,.patient-form-actions,.form-actions)[style*="display:none"]{display:none!important}
