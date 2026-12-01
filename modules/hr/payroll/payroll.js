@@ -50,7 +50,7 @@ async function recordPayrollPayment(id,button,mode,reference){
  const d=snap.data();if(!Number.isSafeInteger(d.netPaise)||d.netPaise<=0||!d.branch||!d.masterId)throw Error('Invalid salary amount, branch or master link.');
  tx.set(payment,{id:transactionId,txnId:transactionId,type:'Payment',date,branch:d.branch,name:d.name,mobile:'',mode,ref:reference.trim(),cashIn:0,cashOut:d.netPaise/100,notes:'Salary '+d.month+' · '+id,linkedPayrollId:id,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
  tx.update(ref,{status:'Paid',paymentTransactionId:transactionId,paymentMode:mode,paymentReference:reference.trim(),paidAt:serverTimestamp(),paidBy:uid});
- });await loadPayroll();
+ });window.dispatchEvent(new Event('care:transactions-changed'));await loadPayroll();
  }catch(e){alert(e.message);}finally{button.disabled=false;}
 }
 async function cancelPayroll(id,button){
@@ -73,7 +73,7 @@ async function reversePayroll(id,button){
  await runTransaction(db,async tx=>{const [snap,existing]=await Promise.all([tx.get(ref),tx.get(receipt)]);if(!snap.exists()||snap.data().status!=='Paid'||existing.exists())throw Error('Payroll is not eligible for reversal.');
  const d=snap.data(),original=await tx.get(doc(db,'transactions',d.paymentTransactionId));if(!original.exists()||original.data().linkedPayrollId!==id||original.data().cashOut!==d.netPaise/100||original.data().mode!==d.paymentMode||original.data().branch!==d.branch||original.data().type!=='Payment'||!Number.isSafeInteger(d.netPaise)||d.netPaise<=0)throw Error('Original payment does not reconcile.');
  tx.set(receipt,{id:tid,txnId:tid,type:'Receipt',date,branch:d.branch,name:d.name,mobile:'',mode:d.paymentMode,ref:reference,cashIn:d.netPaise/100,cashOut:0,notes:'Salary recovery '+id,linkedPayrollId:id,reversesTransactionId:d.paymentTransactionId,masterId:d.masterId,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
- tx.update(ref,{status:'Reversed',reversalTransactionId:tid,reversedAt:serverTimestamp(),reversedBy:uid,reversalReason:reason,reversalReference:reference});});await loadPayroll();
+ tx.update(ref,{status:'Reversed',reversalTransactionId:tid,reversedAt:serverTimestamp(),reversedBy:uid,reversalReason:reason,reversalReference:reference});});window.dispatchEvent(new Event('care:transactions-changed'));await loadPayroll();
  }catch(e){alert(e.message);}finally{button.disabled=false;}
 }
 async function loadPayroll(){
