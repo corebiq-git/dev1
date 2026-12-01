@@ -199,26 +199,6 @@ import { auth, db } from "../../../js/firebase-config.js";
                 }
             });
         }
-        // Keep ISO date values for Firestore; show a locale-independent formatted label.
-        for (const id of ['attDate','leaveDate','bulkAttendanceDate']) {
-            const input = document.getElementById(id);
-            const wrapper = document.createElement('div');
-            wrapper.style.cssText = 'position:relative;min-width:0';
-            input.before(wrapper);
-            wrapper.append(input);
-            const label = document.createElement('span');
-            label.style.cssText = 'position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text-main,#222);background:var(--surface,#fff);padding:2px 4px';
-            wrapper.append(label);
-            input.style.color = 'transparent';
-            const sync = () => { label.textContent = input.value ? input.value.split('-').reverse().join('-') : 'dd-mm-yyyy'; };
-            const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-            Object.defineProperty(input,'value',{configurable:true,get(){return descriptor.get.call(this)},set(v){descriptor.set.call(this,v);sync();}});
-            input.addEventListener('input',sync);
-            input.addEventListener('change',sync);
-            input.form?.addEventListener('reset',()=>queueMicrotask(sync));
-            sync();
-        }
-
         // --- 1. LOAD DROPDOWNS (WITH RBAC) ---
         window.loadDropdowns = async function() {
             try {
