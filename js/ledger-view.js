@@ -1,19 +1,14 @@
+import { sharedRead } from './firebase-reads.js';
 import { normalizeDateKey } from './date-utils.js';
 import { auth, db } from './firebase-config.js';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
-const pendingLedgerReads = new Map();
 export function readLedgerTransactions(user, profile) {
     if (!user || auth.currentUser?.uid !== user.uid || !profile || (profile.role !== 'admin' && !profile.branch)) throw new Error('Ledger access unavailable.');
-    const key = JSON.stringify([user.uid, profile.role, profile.branch || '']);
-    if (pendingLedgerReads.has(key)) return pendingLedgerReads.get(key);
     const base = collection(db, 'transactions');
-    const request = getDocs(profile.role === 'admin' ? base : query(base, where('branch', '==', profile.branch)));
-    pendingLedgerReads.set(key, request);
-    const release = () => { if (pendingLedgerReads.get(key) === request) pendingLedgerReads.delete(key); };
-    request.then(release, release);
-    return request;
+    return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
+        getDocs(profile.role === 'admin' ? base : query(base, where('branch', '==', profile.branch))));
 }
 const currency = value => `₹${(Number(value) || 0).toLocaleString('en-IN', {
     minimumFractionDigits: 2,
