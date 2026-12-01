@@ -32,19 +32,40 @@
   --tracking-heading: -0.02em;
   --tracking-label: 0.03em;
 
-  --care-charcoal: #242623;
+  /* Canonical semantic tokens; legacy names remain compatible. */
+  --brand-primary: #242623;
+  --brand-primary-hover: #3a3c38;
+  --brand-primary-soft: #eeeee9;
+  --accent: #159B78;
+  --accent-soft: #DDF4E9;
+  --canvas: #f8f7f2;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --radius-button: 6px;
+  --radius-card: 16px;
+  --radius-input: 8px;
+  --input-height: 44px;
+  --button-height: 44px;
+  --icon-size: 20px;
+  --page-padding: var(--space-lg);
+  --card-padding: var(--space-lg);
+  --component-gap: var(--space-md);
+  --care-charcoal: var(--brand-primary);
   --care-hero-min-height: clamp(100px, 10vw, 114px);
-  --care-canvas: #f8f7f2;
+  --care-canvas: var(--canvas);
   --care-line: #e3e2dc;
-  --care-yellow: #DDF4E9;
-  --care-gold: #159B78;
+  --care-yellow: var(--accent-soft);
+  --care-gold: var(--accent);
   --care-blue: var(--care-charcoal);
-  --care-blue-hover: #3a3c38;
-  --care-blue-soft: #eeeee9;
+  --care-blue-hover: var(--brand-primary-hover);
+  --care-blue-soft: var(--brand-primary-soft);
   --care-icon: #5e625e;
   --care-icon-on-blue: #edf0f4;
   --care-icon-surface: #f0f0eb;
-  --care-button-radius: 6px;
+  --care-button-radius: var(--radius-button);
 }
 
 .care-wordmark {
