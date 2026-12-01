@@ -921,7 +921,10 @@ window.saveAppointment=async()=>{
 const pendingAppointmentSyncs=new Map();
 window.syncTransactions=(aptId,payload)=>{
   const previous=pendingAppointmentSyncs.get(aptId)||Promise.resolve();
-  const pending=previous.catch(()=>{}).then(()=>syncAppointmentTransactions(aptId,payload));
+  const pending=previous.catch(()=>{}).then(async()=>{
+    try{return await syncAppointmentTransactions(aptId,payload)}
+    finally{window.dispatchEvent(new Event('care:transactions-changed'))}
+  });
   pendingAppointmentSyncs.set(aptId,pending);
   const release=()=>{if(pendingAppointmentSyncs.get(aptId)===pending)pendingAppointmentSyncs.delete(aptId)};
   pending.then(release,release);
