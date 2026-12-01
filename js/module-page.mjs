@@ -173,6 +173,40 @@ function heroIcon(viewId) {
     icon.innerHTML=moduleHeroIcons[viewId.replace(/^view-/,'')] || '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
     return icon;
 }
+
+// Shared template actions. Preserve the original handlers and their validation.
+function mountTemplateActions(view, header) {
+    const configs = {
+        'view-letterhead': [['pdf','button[onclick*="downloadLetterheadPdf"]'],['word','button[onclick*="downloadLetterheadWord"]'],['jpeg','button[onclick*="downloadLetterheadJpeg"]'],['print','button[onclick*="printLetterhead"]']],
+        'view-report': [['pdf','button[onclick*="downloadReportPdf"]'],['word','button[onclick*="downloadReportWord"]'],['jpeg','button[onclick*="downloadReportJpeg"]'],['print','button[onclick*="printReport"]']],
+        'view-bank-card': [['jpeg','#bankCardDownload'],['whatsapp','#bankCardWhatsApp'],['email','#bankCardEmail']],
+        'view-payroll-template': [['pdf','#pt-download'],['print','#pt-print']],
+        'view-seal': [['print','button[onclick*="window.print"]']]
+    };
+    const config = configs[view.id]; if(!config)return;
+    const bar=document.createElement('div');bar.className='care-template-actions no-print';
+    for(const [kind,selector] of config){
+        const original=view.querySelector(selector);if(!original)continue;
+        const label=({pdf:'PDF',word:'Word',jpeg:'JPEG',whatsapp:'WhatsApp',email:'Email',print:'Print'})[kind];
+        const btn=addButton('');btn.className='care-template-action';btn.dataset.format=kind;btn.title=label;btn.setAttribute('aria-label',label);
+        btn.innerHTML=templateActionIcon(kind)+'<span>'+label+'</span>';
+        btn.addEventListener('click',()=>{if(!original.disabled)original.click();});
+        const sync=()=>{btn.disabled=original.disabled;};new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled']});sync();
+        bar.append(btn);original.hidden=true;
+    }
+    if(bar.childElementCount){header.classList.add('care-template-hero');header.append(bar);}
+    // Seal/signature menus stay in their existing studio toolbar.
+    if(view.id==='view-letterhead'||view.id==='view-report'){
+        const menu=view.querySelector('button[aria-label="Download menu"]');if(menu)menu.hidden=true;
+    }
+}
+function templateActionIcon(kind){
+    const colors={pdf:'#ef4444',word:'#4389ef',jpeg:'#eab308'};
+    if(colors[kind])return '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="'+colors[kind]+'"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">'+({pdf:'PDF',word:'W',jpeg:'JPG'})[kind]+'</text></svg>';
+    const paths={whatsapp:'<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5z"/><path d="m9 8 1 3-1 1 3 3 1-1 3 1"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',print:'<path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>'};
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(kind==='whatsapp'?'#25d366':'#e5e7eb')+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[kind]+'</svg>';
+}
+
 export function mountModuleCard(view, title, home) {
     if (view.id === 'view-dashboard' || view.querySelector('[data-care-page-heading]')) {
         styleModuleButtons(view);
@@ -236,6 +270,7 @@ export function mountModuleCard(view, title, home) {
     const legacyHeading = legacyHeadings[view.id];
     if (legacyHeading) view.querySelector(legacyHeading)?.setAttribute('data-care-legacy-heading', '');
     styleModuleButtons(view);
+    mountTemplateActions(view, header);
     view.prepend(header);
 }
 
