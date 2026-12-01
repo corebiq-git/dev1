@@ -932,6 +932,8 @@ window.syncTransactions=(aptId,payload)=>{
 };
 // Atomically claim the automatic transaction slot on the appointment.
 async function createLinkedTransactionOnce(aptId, slot, payload) {
+  const dateKey=normalizeDateKey(payload.date);
+  if(!dateKey)throw Error('Invalid linked transaction date.');
   const [candidate]=await reserveNextDocumentIds(db,'transactions','TRA',1,window.currentUser?.role==='admin');
   const appointmentRef=doc(db,'appointments',aptId);
   return runTransaction(db,async tx=>{
@@ -940,7 +942,7 @@ async function createLinkedTransactionOnce(aptId, slot, payload) {
     const data=appointment.data();
     if(data.branch!==payload.branch)throw new Error('Appointment branch changed; reload before billing.');
     if(data[slot])throw new Error('Another session already created this linked transaction. Reload and retry.');
-    tx.set(doc(db,'transactions',candidate),{...payload,id:candidate,txnId:candidate,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    tx.set(doc(db,'transactions',candidate),{...payload,dateKey,id:candidate,txnId:candidate,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     tx.update(appointmentRef,{[slot]:candidate});
     return candidate;
   });
@@ -977,6 +979,10 @@ async function syncAppointmentTransactions(aptId,payload){
     {id:sale,slot:'autoSaleTransactionId',amount:fee,data:{date:payload.date,type:'Sales',mobile:payload.mobile,name:payload.name,mode,ref:'Auto-Bill',invoiceNo,cashIn:0,cashOut:fee,notes:fee>0?'Consultation / Therapy Billed':'Appointment bill voided',linkedAptId:aptId,branch:payload.branch}},
     {id:receipt,slot:'autoReceiptTransactionId',amount:advance,data:{date:receiptData&&Number(receiptData.cashIn||0)===advance&&receiptData.date?receiptData.date:todayISO(),type:'Receipt',mobile:payload.mobile,name:payload.name,mode,ref:payload.paymentReference||'Auto-Advance',cashIn:advance,cashOut:0,notes:advance>0?(payload.paymentRemarks||'Appointment receipt received today'):'Appointment receipt voided',linkedAptId:aptId,branch:payload.branch}}
   ].filter(p=>p.id||p.amount>0);
+  for(const p of plans){
+    p.data.dateKey=normalizeDateKey(p.data.date);
+    if(!p.data.dateKey)throw Error('Invalid appointment transaction date.');
+  }
   const needed=plans.filter(p=>!p.id);
   if(needed.length){
     const ids=await reserveNextDocumentIds(db,'transactions','TRA',needed.length,window.currentUser?.role==='admin');
