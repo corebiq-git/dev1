@@ -69,7 +69,7 @@ function copyFormControlValues(source, clone) {
 
 export async function printA4Document(source, stylesheetUrl) {
     const moduleRoot = source?.closest('.module-container');
-    if (!moduleRoot) throw new Error('The document preview is not available.');
+    if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
 
     document.querySelector('iframe[data-care-print]')?.remove();
     const frame = document.createElement('iframe');
@@ -98,10 +98,11 @@ export async function printA4Document(source, stylesheetUrl) {
         });
         printDocument.head.appendChild(stylesheet);
 
-        const wrapper = moduleRoot.cloneNode(false);
+        const wrapper = moduleRoot ? moduleRoot.cloneNode(false) : printDocument.createElement('div');
         const page = source.cloneNode(true);
         copyFormControlValues(source, page);
         page.querySelectorAll('.no-print, button, script').forEach(element => element.remove());
+        page.setAttribute('data-care-print-paper', '');
         wrapper.appendChild(page);
         printDocument.body.appendChild(wrapper);
 
@@ -111,10 +112,17 @@ export async function printA4Document(source, stylesheetUrl) {
             html, body { margin: 0; padding: 0; }
             body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
             @media print {
-                body > .module-container > .a4-canvas {
-                    height: 296mm !important;
+                [data-care-print-paper] {
+                    width: 210mm !important;
+                    max-width: none !important;
                     min-height: 296mm !important;
-                    max-height: 296mm !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    box-sizing: border-box !important;
+                    transform: none !important;
+                    margin: 0 !important;
+                    box-shadow: none !important;
+                    overflow: visible !important;
                 }
             }
         `;
@@ -190,14 +198,16 @@ export async function downloadA4JpegDocument(container, fileName) {
     await ensureHtml2Canvas();
 
     const moduleRoot = source.closest('.module-container');
-    const page = (moduleRoot || source).cloneNode(true);
-    copyFormControlValues(moduleRoot || source, page);
+    const documentClone = source.cloneNode(true);
+    copyFormControlValues(source, documentClone);
+    const page = moduleRoot && moduleRoot !== source ? moduleRoot.cloneNode(false) : documentClone;
+    if (page !== documentClone) page.appendChild(documentClone);
     page.querySelectorAll('script, .no-print, button').forEach(element => element.remove());
     replaceFormControls(page);
     await embedImages(page);
     if (document.fonts?.ready) await document.fonts.ready;
 
-    const canvasElement = moduleRoot ? page.querySelector('.a4-canvas') : page;
+    const canvasElement = documentClone;
     if (!(canvasElement instanceof HTMLElement)) throw new Error('The A4 page is not available.');
     Object.assign(page.style, {
         position: 'fixed',
@@ -221,13 +231,15 @@ export async function downloadA4JpegDocument(container, fileName) {
         maxWidth: 'none',
         margin: '0',
         overflow: 'hidden',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        transform: 'none'
     });
     const exportId = `a4-jpeg-export-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     page.dataset.a4JpegExportId = exportId;
     document.body.appendChild(page);
 
     try {
+        if (canvasElement.scrollHeight > canvasElement.clientHeight + 2 || canvasElement.scrollWidth > canvasElement.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
         const canvas = await window.html2canvas(canvasElement, {
             scale: 2,
             useCORS: true,
@@ -312,7 +324,7 @@ export async function downloadA4WordDocument(container, fileName) {
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="ProgId" content="Word.Document">
 <title>${safeFileName(fileName).replace(/\.doc$/i, '')}</title>
-<style>${pageSizing}\n${styles}</style>
+<style>${styles}\n${pageSizing}</style>
 </head>
 <body><div class="Section1"><div class="a4-word-page">${pageContent.outerHTML}</div></div></body>
 </html>`;
@@ -369,7 +381,8 @@ export async function createA4PdfBlob(container, fileName) {
         maxWidth: 'none',
         margin: '0',
         overflow: 'hidden',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        transform: 'none'
     });
     document.body.appendChild(page);
     try {
@@ -386,7 +399,7 @@ export async function createA4PdfBlob(container, fileName) {
         for (let i = 0; i < pixels.length; i += 4) {
             if (pixels[i+3] > 0 && Math.min(pixels[i], pixels[i+1], pixels[i+2]) < 220) { ink = true; break; }
         }
-        if (!ink) throw new Error('The document rendered blank. Please reopen the receipt and retry.');
+        if (!ink) throw new Error('The document rendered blank. Please reopen the template and retry.');
         return await window.html2pdf().set({
             margin: 0,
             filename: `${safeFileName(fileName).replace(/\.pdf$/i, '')}.pdf`,
