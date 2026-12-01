@@ -10,10 +10,8 @@ export function readLedgerTransactions(user, profile) {
     return sharedRead(['ledger-transactions', user.uid, profile.role, profile.branch || ''], () =>
         getDocs(profile.role === 'admin' ? base : query(base, where('branch', '==', profile.branch))));
 }
-const currency = value => `₹${(Number(value) || 0).toLocaleString('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-})}`;
+const ledgerNumberFormat = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const currency = value => `₹${ledgerNumberFormat.format(Number(value) || 0)}`;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
