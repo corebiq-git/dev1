@@ -37,7 +37,8 @@ function getLedgerAmounts(transaction) {
 export function initializeLedgerView(kind) {
     const prefix = kind === 'cash' ? 'cash' : 'bank';
     const root = document.getElementById(`${prefix}-ledger-module`);
-    if (!root) return;
+    if (!root || root.dataset.ledgerInitialized === 'true') return;
+    root.dataset.ledgerInitialized = 'true';
 
     const elements = {
         body: root.querySelector(`#${prefix}LedgerRows`),
@@ -185,6 +186,7 @@ export function initializeLedgerView(kind) {
     });
 
     async function loadLedger(user, force = false) {
+        if (!root.isConnected) return;
         if (!user) {
             ++loadVersion; activeUid = null; loaded = false; records = [];
             rebuildIndex(); render();
@@ -201,7 +203,7 @@ export function initializeLedgerView(kind) {
             const currentUser = window.currentUser;
             if (!currentUser) throw new Error('User profile is not ready. Reopen this ledger in a moment.');
             const snapshot = await readLedgerTransactions(user, currentUser);
-            if (version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
+            if (!root.isConnected || version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
             records = snapshot.docs
                 .map(document => ({ id: document.id, data: document.data() }))
                 .filter(record => belongsInLedger(record.data, kind) && ['receipt','payment','expense'].includes(String(record.data.type || '').trim().toLowerCase()));
@@ -221,7 +223,7 @@ export function initializeLedgerView(kind) {
             }
             render();
         } catch (error) {
-            if (version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
+            if (!root.isConnected || version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
             loaded = false;
             console.error(`Could not load ${kind} ledger:`, error);
             elements.body.innerHTML = `<tr><td colspan="7" class="empty error">${escapeHtml(error.message || 'Unable to load transactions. Check Firestore permissions.')}</td></tr>`;
@@ -239,15 +241,16 @@ export function initializeLedgerView(kind) {
     root.querySelector('.head-actions')?.prepend(refresh);
     // Retry a failed initial load when the cached module becomes visible again.
     const view = root.closest('.view-section');
+    let observer;
     if (view) {
-        const observer = new MutationObserver(() => {
+        observer = new MutationObserver(() => {
             if (view.classList.contains('active') && !loaded && auth.currentUser) {
                 void loadLedger(auth.currentUser);
             }
         });
         observer.observe(view, { attributes: true, attributeFilter: ['class'] });
     }
-    window.addEventListener('care:transactions-changed', () => {
+    const onTransactionsChanged = () => {
         ++loadVersion;
         loaded = false;
         records = [];
@@ -255,14 +258,25 @@ export function initializeLedgerView(kind) {
         if (view?.classList.contains('active') && auth.currentUser) {
             void loadLedger(auth.currentUser, true);
         }
-    });
+    };
+    window.addEventListener('care:transactions-changed', onTransactionsChanged);
     // Refresh on returning to a visible ledger after a bounded interval.
     let lastForegroundCheck = Date.now();
-    document.addEventListener('visibilitychange', () => {
+    const onVisibility = () => {
         if (document.visibilityState !== 'visible' || !view?.classList.contains('active') || !auth.currentUser) return;
         if (Date.now() - lastForegroundCheck < 60000) return;
         lastForegroundCheck = Date.now();
         void loadLedger(auth.currentUser, true);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const unsubscribe = onAuthStateChanged(auth, user => loadLedger(user));
+    const lifecycle = new MutationObserver(() => {
+        if (root.isConnected) return;
+        lifecycle.disconnect(); observer?.disconnect(); unsubscribe();
+        window.removeEventListener('care:transactions-changed', onTransactionsChanged);
+        document.removeEventListener('visibilitychange', onVisibility);
+        clearTimeout(searchTimer); ++loadVersion;
+        records = []; indexedRecords = []; suspected.clear();
     });
-    onAuthStateChanged(auth, user => loadLedger(user));
+    lifecycle.observe(document.body, {childList:true, subtree:true});
 }
