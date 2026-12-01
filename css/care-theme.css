@@ -1,5 +1,37 @@
 /* Shared Care palette and action shape. */
 :root {
+  --font-family: "Outfit", "Google Sans", sans-serif;
+  --font-xs: 11px;
+  --font-sm: 12px;
+  --font-base: 14px;
+  --font-md: 16px;
+  --font-lg: 18px;
+  --font-xl: 22px;
+  --font-2xl: 28px;
+  --font-3xl: 32px;
+  --font-hero-title: 22px;
+  --font-page-title: 20px;
+  --font-card-title: 16px;
+  --font-form-title: 18px;
+  --font-label: 12px;
+  --font-input: 14px;
+  --font-button: 14px;
+  --font-table: 13px;
+  --font-caption: 11px;
+  --font-kpi: 26px;
+  --font-navigation: 12px;
+  --weight-light: 300;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --line-tight: 1.2;
+  --line-normal: 1.5;
+  --line-relaxed: 1.65;
+  --tracking-normal: 0;
+  --tracking-heading: -0.02em;
+  --tracking-label: 0.03em;
+
   --care-charcoal: #242623;
   --care-hero-min-height: clamp(100px, 10vw, 114px);
   --care-canvas: #f8f7f2;
