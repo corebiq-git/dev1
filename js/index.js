@@ -785,13 +785,36 @@ window.prefetchModule = function(targetId) {
     }
 };
 
+// Prefetch only after sustained navigation intent.
+let prefetchTimer;
+let prefetchLink;
+function cancelModulePrefetch() {
+    clearTimeout(prefetchTimer);
+    prefetchLink = null;
+}
+function scheduleModulePrefetch(event) {
+    const link = event.target.closest('#top-module-nav [data-target^="view-"]');
+    if (!link || link === prefetchLink) return;
+    cancelModulePrefetch();
+    if (navigator.connection?.saveData) return;
+    prefetchLink = link;
+    prefetchTimer = setTimeout(() => {
+        if (link.isConnected) window.prefetchModule(link.dataset.target);
+        prefetchLink = null;
+    }, 350);
+}
 document.addEventListener('pointerover', event => {
-    const link = event.target.closest('#top-module-nav [data-target^="view-"]');
-    if (link) window.prefetchModule(link.dataset.target);
+    if (event.pointerType !== 'touch') scheduleModulePrefetch(event);
 });
-document.addEventListener('focusin', event => {
-    const link = event.target.closest('#top-module-nav [data-target^="view-"]');
-    if (link) window.prefetchModule(link.dataset.target);
+document.addEventListener('focusin', scheduleModulePrefetch);
+for (const type of ['pointerout', 'focusout']) {
+    document.addEventListener(type, event => {
+        if (prefetchLink?.contains(event.target) &&
+            !prefetchLink.contains(event.relatedTarget)) cancelModulePrefetch();
+    });
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelModulePrefetch();
 });
 
 window.loadComponent = async function(elementId, filename) {
