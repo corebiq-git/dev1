@@ -1,5 +1,6 @@
 /* Care application shell. Shared component styles live in corebiq.css. */
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-family,system-ui,sans-serif)}
 html,
 body{
     display:flex;
@@ -254,6 +255,8 @@ body{margin:0!important;padding:0!important}
         width:min(92vw,360px);
         height:min(76dvh,560px);
     }
+    #invoice-frame{height:calc(100dvh - 160px);min-height:320px}
+    #calc-popup-container{min-height:0;max-height:calc(100dvh - 32px)}
     .sales-trend-heading{align-items:flex-start}
     .sales-trend-chart{height:170px}
     .email-module-container{height:calc(100dvh - 230px);min-height:360px}
