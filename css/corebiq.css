@@ -294,3 +294,13 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 :is(#app-container,.module-container) :is(input,textarea,select){text-transform:none!important}
 :is(#app-container,.module-container) :is(.material-symbols-rounded,.material-symbols-outlined,.material-icons){text-transform:none!important}
 }
+
+/* Shared opt-in form controls, excluding native toggles and file pickers. */
+@media screen {
+#main-content .module-container :is(.form-card,.form-panel,.form-section,.company-form-section,.modal-body) :is(input.form-input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not([type=color]),select.form-input){min-height:var(--input-height,44px);min-width:0;max-width:100%;border-radius:var(--radius-input,8px);}
+#main-content .module-container .care-form-actions > :is(button,.btn){min-height:var(--button-height,44px);}
+}
+@media screen and (max-width:767px){
+#main-content .module-container .care-form-actions{gap:var(--space-sm,8px);}
+#main-content .module-container .care-form-actions > :is(button,.btn){min-width:0;white-space:normal;}
+}
