@@ -1307,7 +1307,8 @@ window.switchView = async function(targetId, navElement) {
 
     if (targetId === 'view-invoice') {
         targetDiv.classList.add('active');
-        mountModuleCard(targetDiv, modulePageTitle(targetId), () => window.switchView('view-dashboard'));
+        // The invoice iframe owns its heading and export toolbar.
+        targetDiv.querySelector(':scope > .care-module-card')?.remove();
         window.dispatchInvoicePayload();
         return;
     }
