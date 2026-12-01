@@ -176,6 +176,7 @@ export function initializeLedgerView(kind) {
                 .filter(record => belongsInLedger(record.data, kind) && ['receipt','payment','expense'].includes(String(record.data.type || '').trim().toLowerCase()));
             const branches = [...new Set(records.map(record => String(record.data.branch || '').trim()).filter(Boolean))]
                 .sort((a, b) => a.localeCompare(b));
+            const selectedBranch = elements.branch.value;
             while (elements.branch.options.length > 1) elements.branch.remove(1);
             branches.forEach(name => {
                 const option = document.createElement('option');
@@ -183,6 +184,9 @@ export function initializeLedgerView(kind) {
                 option.textContent = name;
                 elements.branch.appendChild(option);
             });
+            if ([...elements.branch.options].some(option => option.value === selectedBranch)) {
+                elements.branch.value = selectedBranch;
+            }
             render();
         } catch (error) {
             if (version !== loadVersion || auth.currentUser?.uid !== user.uid) return;
