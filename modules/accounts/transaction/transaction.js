@@ -1,5 +1,5 @@
 import { formatDisplayDate } from '../../../js/date-utils.js';
-import { readBranches } from '../../../js/firebase-reads.js';
+import { readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import { readLedgerTransactions } from "../../../js/ledger-view.js";
 import { auth, db } from "../../../js/firebase-config.js";
         import { reserveNextDocumentIds } from "../../../js/document-ids.js";
@@ -318,7 +318,7 @@ window.transactionDateFilterChanged=()=>{
                 if (toDate) constraints.push(where("date", "<=", toDate));
                 const transactionCollection = collection(db, "transactions");
                 const transactionQuery = constraints.length ? query(transactionCollection, ...constraints) : transactionCollection;
-                const querySnapshot = await getDocs(transactionQuery);
+                const querySnapshot = await sharedRead(['transaction-list', branch, fromDate, toDate], () => getDocs(transactionQuery));
                 if (loadId !== transactionLoadId) return;
                 tableBody.innerHTML = ''; 
                 window.txnDataCache = {};
