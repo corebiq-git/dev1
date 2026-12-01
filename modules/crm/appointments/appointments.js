@@ -305,7 +305,7 @@ async function applyAppointmentClient(item){
   try{
     if(!p.mobile||!p.branch)return;
     const current=document.getElementById('aptDocId').value;
-    const snapshot=await getDocs(query(collection(db,'appointments'),where('mobile','==',p.mobile),where('branch','==',p.branch)));
+    const snapshot=await sharedRead(['appointment-client-dues',p.mobile,p.branch],()=>getDocs(query(collection(db,'appointments'),where('mobile','==',p.mobile),where('branch','==',p.branch))));
     if(version!==clientDueVersion||!previousDues.isConnected)return;
     let due=0;
     snapshot.forEach(record=>{if(record.id!==current)due+=independentAppointmentDue(record.data())});
@@ -388,7 +388,7 @@ window.loadPublicBookingRequests=async()=>{
   try{
     if(!window.currentUser)throw new Error('Your account profile is not available.');
     const scope=patientBranchFilters(window.currentUser,where);
-    const snapshot=await getDocs(query(collection(db,'booking_requests'),...scope,where('status','==','pending')));
+    const snapshot=await sharedRead(['appointment-public-bookings',window.currentUser.role,window.currentUser.branch||''],()=>getDocs(query(collection(db,'booking_requests'),...scope,where('status','==','pending'))));
     if(!requestUid||auth.currentUser?.uid!==requestUid)return;
     window.publicBookingRequestsCache=Object.fromEntries(snapshot.docs.map(item=>[item.id,item.data()]));
     window.renderPublicBookingRequests();
@@ -595,7 +595,8 @@ window.loadAppointments=async()=>{
       updateKPIs(allAppointments);
     }else{
       try{
-        const todaySnapshot=await getDocs(query(collection(db,'appointments'),where('date','in',[...new Set([todayISO(),...legacyDateValues(todayISO(),todayISO())])]),...(branch?[where('branch','==',branch)]:[])));
+        const today=todayISO();
+        const todaySnapshot=await sharedRead(['appointment-today-kpi',branch,today],()=>getDocs(query(collection(db,'appointments'),where('date','in',[...new Set([today,...legacyDateValues(today,today)])]),...(branch?[where('branch','==',branch)]:[]))));
         if(requestVersion===appointmentsLoadVersion&&requestUid&&auth.currentUser?.uid===requestUid){
           updateKPIs(deduplicateAppointments(todaySnapshot.docs.map(item=>({id:item.id,data:item.data()}))));
         }
