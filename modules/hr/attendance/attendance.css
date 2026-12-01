@@ -108,7 +108,7 @@
     padding: 12px 14px;
     border: 1px solid #DFE7F1;
     border-radius: 12px;
-    background: #fff;
+    background: var(--surface,#fff);
 }
 #attendance-module .attendance-view-caption {
     color: #52647D;
@@ -182,7 +182,7 @@
 #attendance-module #monthTable td:nth-child(-n+3) {
     min-width: 110px;
     position: sticky;
-    background: #fff;
+    background: var(--surface,#fff);
     z-index: 1;
 }
 #attendance-module #monthTable th:nth-child(1),
@@ -261,7 +261,7 @@
         padding: 8px 12px;
         border: 1px solid #E2E8F0;
         border-radius: 10px;
-        background: #fff;
+        background: var(--surface,#fff);
     }
     #attendance-module #daily-log-container .saas-table tbody tr[style*="display: none"] {
         display: none !important;
@@ -430,7 +430,7 @@
 /* Compact mobile attendance matrix; retain full columns for desktop and print. */
 @media screen and (max-width:768px){
  #attendance-module #monthTable th:nth-child(1),#attendance-module #monthTable td:nth-child(1),#attendance-module #monthTable th:nth-child(3),#attendance-module #monthTable td:nth-child(3){position:static;display:none}
- #attendance-module #monthTable th:nth-child(2),#attendance-module #monthTable td:nth-child(2){position:sticky;left:0;min-width:104px;width:104px;max-width:104px;white-space:normal;overflow-wrap:anywhere;background:#fff;z-index:2}
+ #attendance-module #monthTable th:nth-child(2),#attendance-module #monthTable td:nth-child(2){position:sticky;left:0;min-width:104px;width:104px;max-width:104px;white-space:normal;overflow-wrap:anywhere;background:var(--surface,#fff);z-index:2}
  #attendance-module #monthTable th:nth-child(n+4),#attendance-module #monthTable td:nth-child(n+4){min-width:32px;padding:8px 4px;text-align:center}
  #attendance-module #monthTable{min-width:0;width:max-content}
 }
@@ -444,6 +444,6 @@
 #attModal .care-form-actions>button{border-radius:2px!important;box-shadow:none!important}
 @media screen and (max-width:768px){
  #attModal .modal-body .input-group{gap:8px!important;margin-bottom:10px!important}
- #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:#fff;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm,8px)!important;margin-top:var(--space-md,12px)!important;padding:var(--space-md,12px) 0 max(8px,env(safe-area-inset-bottom));}
+ #attModal .care-form-actions{position:sticky;bottom:0;z-index:2;background:var(--surface,#fff);display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm,8px)!important;margin-top:var(--space-md,12px)!important;padding:var(--space-md,12px) 0 max(8px,env(safe-area-inset-bottom));}
  #attModal .care-form-actions>button{width:100%!important;min-width:0!important;min-height:var(--button-height,44px);justify-content:center;white-space:normal;font-size:var(--font-button,14px)!important;padding:8px!important}
 }
