@@ -20,7 +20,7 @@
     </div>
 
     <button type="button" data-care-add id="staff-add-popup" class="btn-primary" onclick="window.clearStaffForm();document.getElementById('staff-dialog').showModal()">+ Add</button><dialog id="staff-dialog" aria-labelledby="staff-dialog-title" style="width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #e2e8e5;border-radius:16px;padding:16px;background:white;color:#334155"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 id="staff-dialog-title" style="font-size:18px;color:#08765c;margin:0">Staff details</h2><button type="button" aria-label="Close" onclick="document.getElementById('staff-dialog').close()" style="border:0;background:transparent;padding:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="form-card">
-        <form id="staff-form" onsubmit="event.preventDefault();">
+        <form class="care-entry-form" id="staff-form" onsubmit="event.preventDefault();">
             <input type="hidden" id="staffDocId" value="">
 
             <div class="input-group">
