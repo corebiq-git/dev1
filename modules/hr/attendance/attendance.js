@@ -774,18 +774,24 @@ import { auth, db } from "../../../js/firebase-config.js";
         }
 
         window.printMonthlyReport = function() {
-            const tableBody = document.getElementById('monthlyBody').innerHTML;
-            if(!tableBody) return alert("Report is empty.");
-            
-            document.body.classList.add('printing-monthly');
-            document.getElementById('reportPrintTitle').style.display = 'block';
-            
-            window.print();
-            
-            setTimeout(() => {
-                document.body.classList.remove('printing-monthly');
-                document.getElementById('reportPrintTitle').style.display = 'none';
-            }, 1000);
+            const table = document.getElementById('monthTable');
+            if (!table || !document.getElementById('monthlyBody')?.rows.length) return alert('Report is empty.');
+            const frame = document.createElement('iframe');
+            frame.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+            document.body.append(frame);
+            const doc = frame.contentDocument;
+            doc.open();
+            doc.write('<!doctype html><html><head><title>Monthly Attendance</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0;font:9px Arial,sans-serif;color:#24364b}h2{font-size:16px;margin:0 0 12px}table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{position:static!important;width:auto!important;min-width:0!important;max-width:none!important;padding:3px 1px;border:1px solid #cbd5e1;text-align:center;overflow-wrap:anywhere}th{background:#eef3f8}th:nth-child(1),td:nth-child(1){width:23mm}th:nth-child(2),td:nth-child(2){width:28mm}th:nth-child(3),td:nth-child(3){width:16mm}th:last-child,td:last-child{width:10mm}thead{display:table-header-group}tr{break-inside:avoid} .m-st-P{color:#08765c}.m-st-L{color:#205da8}</style></head><body></body></html>');
+            doc.close();
+            const title=doc.createElement('h2');
+            title.textContent=document.getElementById('reportPrintTitle')?.textContent.trim() || 'STRA CARE - Monthly Attendance';
+            doc.body.append(title);
+            const copy=doc.importNode(table,true);
+            copy.querySelectorAll('[style]').forEach(el=>el.removeAttribute('style'));
+            doc.body.append(copy);
+            const win=frame.contentWindow;
+            win.addEventListener('afterprint',()=>frame.remove(),{once:true});
+            try { win.focus(); win.print(); } catch(e){frame.remove();alert('Unable to print attendance report.');}
         }
 
         window.exportMonthlyCSV = function() {
