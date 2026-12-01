@@ -69,7 +69,20 @@ async function initializeCounter(db, collectionName, prefix) {
     });
 }
 
-export async function initializeDocumentIdCounters(db) {
+const counterInitialization = new WeakMap();
+
+export function initializeDocumentIdCounters(db) {
+    const existing = counterInitialization.get(db);
+    if (existing) return existing;
+    const pending = initializeAllCounters(db).catch(error => {
+        counterInitialization.delete(db);
+        throw error;
+    });
+    counterInitialization.set(db, pending);
+    return pending;
+}
+
+async function initializeAllCounters(db) {
     const failures = [];
     for (const { collection: collectionName, prefix } of DOCUMENT_ID_CONFIG) {
         try { await initializeCounter(db, collectionName, prefix); }
