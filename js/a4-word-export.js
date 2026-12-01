@@ -401,20 +401,12 @@ export async function createA4PdfBlob(container, fileName, { multiPage = false }
         await document.fonts?.ready;
         await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode?.().catch(() => {})));
         if ((!multiPage && canvas.scrollHeight > canvas.clientHeight + 2) || canvas.scrollWidth > canvas.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
-        if (multiPage) {
-            return await window.html2pdf().set({
-                margin: 0, filename: safeFileName(fileName) + '.pdf',
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#fff', windowWidth: 794 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak: { mode: ['css'], avoid: ['.letter-header', '.form-group', '.letterhead-seal-area', '.footer-section'] }
-            }).from(page).outputPdf('blob');
-        }
         const rendered = await window.html2canvas(canvas, {
             scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff',
             windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0,
-            width: canvas.offsetWidth, height: canvas.offsetHeight
+            width: canvas.offsetWidth, height: multiPage ? Math.max(canvas.offsetHeight, canvas.scrollHeight) : canvas.offsetHeight
         });
+        if (!rendered.width || !rendered.height) throw new Error('Document capture has no dimensions.');
         const pixels = rendered.getContext('2d').getImageData(0, 0, rendered.width, rendered.height).data;
         let ink = false;
         for (let i = 0; i < pixels.length; i += 4) {
