@@ -1,4 +1,4 @@
-:root {
+#report-module {
             /* Matched to the provided logo colors */
             --primary: #164683; 
             --secondary: #61913C;
@@ -363,17 +363,17 @@
 
         /* --- Responsive Screen --- */
         @media screen and (max-width: 768px) {
-            #report-module { padding: 10px; }
-            #report-module .studio-toolbar { flex-direction: column; align-items: stretch; padding: 16px; gap: 16px; }
-            #report-module .studio-actions { justify-content: flex-start; }
-            #report-module .letter-header { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
-            #report-module .company-info { max-width: 100%; }
-            #report-module .letter-body, #report-module .footer-section { padding-left: 20px; padding-right: 20px; }
-            #report-module .letterhead-seal-area { padding: 0 20px 10px; gap: 12px; }
-            #report-module .letterhead-seal-slot { flex-basis: 50%; }
-            #report-module .form-group { grid-template-columns: minmax(95px, 1fr) 18px minmax(0, 2fr); gap: 4px; }
-            #report-module .form-group label { white-space: normal; }
-            #report-module .report-notes-label-row { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 2fr); gap: 4px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) { padding: 10px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .studio-toolbar { flex-direction: column; align-items: stretch; padding: 16px; gap: 16px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .studio-actions { justify-content: flex-start; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .letter-header { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .company-info { max-width: 100%; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .letter-body, #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .footer-section { padding-left: 20px; padding-right: 20px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .letterhead-seal-area { padding: 0 20px 10px; gap: 12px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .letterhead-seal-slot { flex-basis: 50%; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .form-group { grid-template-columns: minmax(95px, 1fr) 18px minmax(0, 2fr); gap: 4px; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .form-group label { white-space: normal; }
+            #report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .report-notes-label-row { grid-template-columns: minmax(0, 1fr) 18px minmax(0, 2fr); gap: 4px; }
         }
 
         /* --- Strict Print Media Queries --- */
@@ -410,3 +410,10 @@
             #report-module .footer-section { padding: 10px 20mm 12mm 20mm !important; margin-top: auto !important; width: 100% !important; }
             #report-module .header-accent { width: 100% !important; margin: 0 !important; }
         }
+
+/* Exported form values are normal document text, never clipped input widgets. */
+#report-module .form-group .word-form-value{min-width:0;font:400 11pt/1.5 Inter,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+#report-module .report-notes-section .word-form-value{display:block;flex:1;min-width:0;font:400 11pt/1.7 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#report-module .form-group input{min-width:0;box-sizing:border-box}
+#report-module .report-notes-section textarea{box-sizing:border-box}
+@media screen and (max-width:768px){#report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .action-menu{left:auto;right:0;max-width:calc(100vw - 32px)}#report-module .action-dropdown:first-child .action-menu{left:0;right:auto}}
