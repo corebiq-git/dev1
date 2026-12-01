@@ -1490,7 +1490,9 @@ window.switchView = async function(targetId, navElement) {
         targetDiv.classList.add('active');
     }
 
-    if (targetId === 'view-dashboard') window.fetchDashboardData?.();
+    if (targetId === 'view-dashboard' && targetDiv.dataset.loaded === 'true' && targetDiv.classList.contains('active')) {
+        window.fetchDashboardData?.();
+    }
 };
 
 /* -------------------------------------------------------
