@@ -4,7 +4,6 @@ import { careProfileKey, resolveCareAccess } from './care-access.js';
 import './corebiq-locale.js';
 import { modulePageTitle, mountModuleCard, mountModuleList, closeMobileListPopup } from './module-page.mjs';
 import { auth, db } from './firebase-config.js';
-import { initializeDocumentIdCounters } from './document-ids.js';
 import { APP_METADATA } from './app-metadata.js';
 import {
     collection,
@@ -151,12 +150,7 @@ onAuthStateChanged(auth, async (user) => {
 
         const app = document.getElementById('app-container');
         if (app) app.style.visibility = 'visible';
-        if (window.currentUser.role === 'admin') {
-            // Counter initialization must not block navigation; allocation still fails closed.
-            initializeDocumentIdCounters(db).catch(error => {
-                console.error('Sequential ID initialization failed; verify deployed Firestore rules:', error);
-            });
-        }
+        // Missing ID counters are initialized on demand by authorized administrators.
         await window.switchView(window.currentUser.role === 'developer' ? 'view-developer' : 'view-dashboard');
 
         /* Sidebar is loaded separately; hide the Users item after it appears too. */
