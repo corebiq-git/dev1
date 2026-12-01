@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"/>
 <link rel="stylesheet" href="../../../css/corebiq.css">
     <link rel="stylesheet" href="./attendance.css" data-module-style>
-</head>
+<style>#monthlyReportContainer .attendance-export-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#475569!important;font-size:10px!important;white-space:nowrap;border-radius:6px}#monthlyReportContainer .attendance-export-icon:hover{background:#eef2f6!important}#monthlyReportContainer .attendance-export-icon svg{flex-shrink:0}@media print{.attendance-export-icon{display:none!important}}</style></head>
 <body>
 
 <div class="module-container" id="attendance-module">
@@ -45,12 +45,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <h4 style="margin: 0;">Monthly Attendance Matrix</h4>
                 <div style="display: flex; gap: 8px;">
-                    <button class="btn-outline no-print" onclick="window.exportMonthlyCSV()" style="padding: 6px 12px; font-size: 12px; color: var(--success); border-color: rgba(16, 185, 129, 0.5);">
-                        <span class="material-symbols-rounded" style="font-size: 14px;">description</span> Export CSV
-                    </button>
-                    <button class="btn-primary no-print" onclick="window.printMonthlyReport()" style="padding: 6px 12px; font-size: 12px;">
-                        <span class="material-symbols-rounded" style="font-size: 14px;">print</span> Print A4 Report
-                    </button>
+                    <button type="button" class="attendance-export-icon no-print" onclick="window.exportMonthlyCSV()" title="Download CSV" aria-label="Download CSV"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#159b78"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">CSV</text></svg><span>CSV</span></button>
+                    <button type="button" class="attendance-export-icon no-print" onclick="window.printMonthlyReport()" title="Print or save as PDF" aria-label="Print or save as PDF"><svg width="23" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v20H3z" fill="#ef4444"/><path d="M15 1v6h6" fill="none" stroke="white"/><text x="12" y="19" font-size="7" font-weight="700" text-anchor="middle" fill="white">PDF</text></svg><span>PDF / Print</span></button>
                 </div>
             </div>
             
