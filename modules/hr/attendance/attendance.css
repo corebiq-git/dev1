@@ -13,7 +13,7 @@
         --warning: #F59E0B;
     }
         
-        #attendance-module { font-family: 'Inter', sans-serif; width: 100%; max-width: 1120px; margin: 0 auto;}
+        #attendance-module { font-family: var(--font-family,system-ui,sans-serif); width: 100%; max-width: 1120px; margin: 0 auto;}
         #attendance-module .section-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;}
         
         #attendance-module .form-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
