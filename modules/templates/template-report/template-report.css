@@ -417,3 +417,12 @@
 #report-module .form-group input{min-width:0;box-sizing:border-box}
 #report-module .report-notes-section textarea{box-sizing:border-box}
 @media screen and (max-width:768px){#report-module:not([data-a4-pdf-export-id]):not([data-a4-jpeg-export-id]) .action-menu{left:auto;right:0;max-width:calc(100vw - 32px)}#report-module .action-dropdown:first-child .action-menu{left:0;right:auto}}
+
+/* Allow long clinical reports to flow across portrait print pages. */
+@media print {
+ #report-module .a4-canvas[data-care-print-paper]{display:block!important;height:auto!important;min-height:296mm!important;max-height:none!important;overflow:visible!important;border:0!important}
+ #report-module .letter-body{display:block!important;overflow:visible!important}
+ #report-module .report-notes-section{display:block!important;overflow:visible!important}
+ #report-module .report-notes-section .word-form-value{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;orphans:3;widows:3}
+ #report-module :is(.letter-header,.form-group,.letterhead-seal-area,.footer-section){break-inside:avoid}
+}
