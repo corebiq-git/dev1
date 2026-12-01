@@ -172,3 +172,12 @@
 #main-content dialog.care-entry-modal .care-form-actions button:first-child{background:#fff!important;color:#0b1f4b!important;border:1px solid #cbd5e1!important}
 #main-content dialog.care-entry-modal .care-form-actions button:last-child{background:#0b1f4b!important;color:white!important}
 @media(max-width:767px){#main-content dialog.care-entry-modal[open]{width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;inset:0!important;overscroll-behavior:contain}}
+
+#main-content #userEditor{width:min(560px,calc(100% - 24px));max-height:85dvh;margin:auto!important}
+#main-content #userEditor:not([open]){display:none!important}
+#main-content .care-branch-editor[hidden]{display:none!important}
+#main-content .care-branch-editor .care-dialog-head{display:flex;align-items:center;gap:10px;color:#0b1f4b;background:white;padding:12px 16px;border-bottom:1px solid #e2e8f0}
+#main-content .care-branch-editor .care-dialog-head h3{flex:1;font:600 18px Inter,sans-serif;margin:0}
+#main-content .care-branch-editor .care-dialog-head button{border:0;background:transparent;min-width:44px;min-height:44px;color:#475569}
+#main-content .care-branch-editor .care-form-actions{justify-content:flex-end;gap:8px;background:white;padding:12px 16px;border-top:1px solid #e2e8f0}
+@media(max-width:767px){#main-content #userEditor[open]{margin:0!important;max-height:none!important}#main-content .care-branch-editor:not([hidden]){position:fixed!important;inset:0!important;z-index:1500;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:white;overflow:auto!important}#main-content .care-branch-editor .care-dialog-head{position:sticky;top:0;z-index:2}#main-content .care-branch-editor .care-form-actions{position:sticky;bottom:0;z-index:2;margin:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
