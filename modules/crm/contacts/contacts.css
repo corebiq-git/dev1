@@ -249,3 +249,10 @@
             #contacts-module .contact-avatar { width: 42px; height: 42px; flex-basis: 42px; }
             #contacts-module .contact-action { width: 38px; height: 38px; }
         }
+
+#contacts-module .contact-details{min-width:0;flex:1}
+#contacts-module .contact-meta{display:flex;flex-wrap:wrap;gap:4px 8px;overflow-wrap:anywhere}
+#contacts-module .contact-actions{flex-shrink:0;gap:6px}
+#contacts-module .contact-action{background:transparent;box-shadow:none;color:#64748b}
+#contacts-module .contact-action.whatsapp{color:#15803d}
+#contacts-module .contact-action svg{flex-shrink:0}
