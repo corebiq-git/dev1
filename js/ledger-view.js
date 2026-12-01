@@ -215,5 +215,14 @@ export function initializeLedgerView(kind) {
         });
         observer.observe(view, { attributes: true, attributeFilter: ['class'] });
     }
+    window.addEventListener('care:transactions-changed', () => {
+        ++loadVersion;
+        loaded = false;
+        records = [];
+        render();
+        if (view?.classList.contains('active') && auth.currentUser) {
+            void loadLedger(auth.currentUser, true);
+        }
+    });
     onAuthStateChanged(auth, user => loadLedger(user));
 }
