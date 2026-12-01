@@ -1,3 +1,4 @@
+import { mountCareDates } from './care-form-dates.js';
 import { careProfileKey, resolveCareAccess } from './care-access.js';
 import './corebiq-locale.js';
 import { modulePageTitle, mountModuleCard, mountModuleList, closeMobileListPopup } from './module-page.mjs';
@@ -1441,6 +1442,7 @@ window.switchView = async function(targetId, navElement) {
 
             mountModuleCard(targetDiv, modulePageTitle(targetId), () => window.switchView('view-dashboard'));
             mountModuleList(targetDiv);
+            if (isInteractiveDataModule) mountCareDates(formViewRoot);
             if (!targetDiv.classList.contains('active')) {
                 targetDiv.querySelectorAll('link[data-module-style]').forEach(link => { link.disabled = true; });
                 targetDiv.querySelectorAll('style[data-module-inline]').forEach(style => { style.media = 'not all'; });
