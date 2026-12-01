@@ -17,7 +17,7 @@ import { auth, db } from '../../../js/firebase-config.js';
             patients: { label: 'Patients', prefix: 'PAT', idField: 'patientId', fields: ['patientId', 'name', 'mobile', 'age', 'gender', 'category', 'branch', 'address', 'location', 'notes', 'createdAt'] },
             staff: { label: 'Staff', prefix: 'STA', idField: 'empId', fields: ['empId', 'name', 'mobile', 'email', 'role', 'branch', 'contact', 'createdAt', 'updatedAt'] },
             therapists: { label: 'Therapists', prefix: 'THE', idField: 'therapistId', fields: ['therapistId', 'name', 'specialisation', 'branch', 'contact', 'mobile', 'createdAt', 'updatedAt'] },
-            transactions: { label: 'Transactions', prefix: 'TRA', idField: 'txnId', fields: ['txnId', 'date', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'cashIn', 'cashOut', 'notes', 'createdAt', 'updatedAt'] }
+            transactions: { label: 'Transactions', prefix: 'TRA', idField: 'txnId', fields: ['txnId', 'date', 'dateKey', 'type', 'branch', 'mobile', 'name', 'mode', 'ref', 'cashIn', 'cashOut', 'notes', 'createdAt', 'updatedAt'] }
         });
 
         // --- AUTH GATEKEEPER ---
