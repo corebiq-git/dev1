@@ -352,7 +352,7 @@ export async function downloadA4WordDocument(container, fileName, stylesheetUrl)
     window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export async function createA4PdfBlob(container, fileName) {
+export async function createA4PdfBlob(container, fileName, { multiPage = false } = {}) {
     const source = typeof container === 'string' ? document.getElementById(container) : container;
     if (!(source instanceof HTMLElement)) throw new Error('The document preview is not available.');
     await Promise.all([ensureHtml2Pdf(), ensureHtml2Canvas()]);
@@ -387,12 +387,12 @@ export async function createA4PdfBlob(container, fileName) {
     if (!(canvas instanceof HTMLElement)) throw new Error('The A4 page is not available.');
     Object.assign(canvas.style, {
         width: '210mm',
-        height: '297mm',
+        height: multiPage ? 'auto' : '297mm',
         minHeight: '297mm',
-        maxHeight: '297mm',
+        maxHeight: multiPage ? 'none' : '297mm',
         maxWidth: 'none',
         margin: '0',
-        overflow: 'hidden',
+        overflow: multiPage ? 'visible' : 'hidden',
         boxSizing: 'border-box',
         transform: 'none'
     });
@@ -400,7 +400,16 @@ export async function createA4PdfBlob(container, fileName) {
     try {
         await document.fonts?.ready;
         await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode?.().catch(() => {})));
-        if (canvas.scrollHeight > canvas.clientHeight + 2 || canvas.scrollWidth > canvas.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
+        if ((!multiPage && canvas.scrollHeight > canvas.clientHeight + 2) || canvas.scrollWidth > canvas.clientWidth + 2) throw new Error('Document exceeds A4 portrait. Reduce content before exporting.');
+        if (multiPage) {
+            return await window.html2pdf().set({
+                margin: 0, filename: safeFileName(fileName) + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#fff', windowWidth: 794 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css'], avoid: ['.letter-header', '.form-group', '.letterhead-seal-area', '.footer-section'] }
+            }).from(page).outputPdf('blob');
+        }
         const rendered = await window.html2canvas(canvas, {
             scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff',
             windowWidth: 794, windowHeight: 1123, scrollX: 0, scrollY: 0,
@@ -440,8 +449,8 @@ export async function createA4PdfBlob(container, fileName) {
     }
 }
 
-export async function downloadA4PdfDocument(container, fileName) {
-    const blob = await createA4PdfBlob(container, fileName);
+export async function downloadA4PdfDocument(container, fileName, options) {
+    const blob = await createA4PdfBlob(container, fileName, options);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
