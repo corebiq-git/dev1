@@ -524,18 +524,23 @@ export function mountModuleList(view) {
     if (view.id === 'view-attendance') markFlatReport(view.querySelector('#leaveReqTable'));
     mountMobileListTools(view, listEnd);
     let page = 0;
-    let frame;
+    let frame = null;
+    let searchTimer;
     const refresh = () => {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
         if (table) markFlatReport(table);
         const mobileAppointment = view.id === 'view-appointments' && matchMedia('(max-width:700px)').matches;
         const activeRoot = mobileAppointment ? view.querySelector('#appointmentMobileList') : root;
         const activeRowSelector = mobileAppointment ? '.apt-mobile-row' : rowSelector;
+        if (!activeRoot) return;
         const groups = [...activeRoot.querySelectorAll('.therapist-report-group,.apt-mobile-group')];
         let allRows = [...activeRoot.querySelectorAll(activeRowSelector)];
         if (sort) {
             const records = allRows.filter(row => row.cells.length > 1);
+            const originalSet = new Set(originalOrder || []);
             if (!originalOrder || records.length !== originalOrder.length ||
-                records.some(row => !originalOrder.includes(row))) originalOrder = records;
+                records.some(row => !originalSet.has(row))) originalOrder = records;
             const ordered = sort.value
                 ? [...records].sort((a, b) => a.cells[0].textContent.trim().localeCompare(
                     b.cells[0].textContent.trim(), undefined, { numeric: true, sensitivity: 'base' }
@@ -578,19 +583,23 @@ export function mountModuleList(view) {
         next.disabled = page + 1 >= range.pages;
     };
     const schedule = () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(refresh);
+        if (frame === null) frame = requestAnimationFrame(refresh);
     };
     function reset(event) {
         if (event.target.closest('tbody, #contacts-list, #task-list, #therapistWiseReportContent')) return;
         page = 0;
-        schedule();
+        clearTimeout(searchTimer);
+        if (event.type === 'input' && event.target === search) {
+            searchTimer = setTimeout(schedule, 250);
+        } else schedule();
     }
     view.addEventListener('input', reset);
     view.addEventListener('change', reset);
     previous.addEventListener('click', () => { page--; refresh(); });
     next.addEventListener('click', () => { page++; refresh(); });
-    const observer = new MutationObserver(schedule);
+    const observer = new MutationObserver(records => {
+        if (records.some(record => record.type === 'childList' || record.type === 'attributes')) schedule();
+    });
     const options = {childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']};
     observer.observe(root,options);
     if (view.id === 'view-appointments') {
