@@ -311,3 +311,11 @@
 
 #main-content .care-mobile-tools .care-mobile-search > .care-mobile-clear{border:0!important;outline-offset:2px;background:transparent!important;box-shadow:none!important;border-radius:50%!important;min-width:36px!important;width:36px!important;min-height:36px!important;height:36px!important;color:#64748b!important;padding:0!important}
 #main-content .care-list-footer[hidden]{display:none!important}
+
+#main-content .care-template-hero{flex-wrap:wrap;gap:12px}
+#main-content .care-template-actions{display:flex;flex:1 0 100%;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid #ffffff25;padding-top:10px;min-width:0}
+#main-content .care-template-actions .care-template-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;flex:1;padding:4px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#e5e7eb!important;font-size:10px!important;border-radius:6px!important}
+#main-content .care-template-action svg{width:23px;height:25px;flex-shrink:0}
+#main-content .care-template-action:hover{background:#ffffff12!important}
+#main-content .studio-toolbar button[hidden],#main-content .pt-tools button[hidden],#main-content #bank-card-module button[hidden]{display:none!important}
+@media print{.care-template-actions{display:none!important}}
