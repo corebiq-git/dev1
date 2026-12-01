@@ -12,7 +12,7 @@ Reviewed the repository tree and the root application shell (`index.html`, `js/i
 
 1. **README profile-key documentation is inconsistent with the deployed rules.** README describes `users/{Firebase UID}`. The canonical rules derive the profile key from the lowercased Auth email, or `phone_<UID>` for phone-only users, and require `authUid` to match. Update this documentation and any onboarding/import guidance before relying on it.
 2. **Security test tooling is not declared at the repository root or in `functions/package.json`.** `firebase/security.test.mjs` imports `@firebase/rules-unit-testing` and `firebase`, but neither dependency is declared in the visible package manifests. The tests therefore are not reproducibly runnable from this checkout as configured. Add a dedicated test package/script and emulator instructions, then run them against `firebase/firestore.rules`.
-3. **Two independent PWA install-prompt handlers exist.** `js/index.js` and the inline script in `index.html` both listen for `beforeinstallprompt` and maintain separate deferred prompt references/UI. Consolidate them into one owner to avoid competing install UX and event state.
+3. **PWA install-prompt ownership (source rechecked 01-12-2026).** The main shell uses `js/index.js`; `index.html` no longer contains an inline install-prompt handler. The standalone `install/index.html` has its own handler on a separate page. Same-page duplicate handling is not established by these sources.
 4. **No automated CSS, HTML, JavaScript, dependency, or accessibility checks are configured at the root.** The root contains no `package.json`; a reproducible lint/test workflow is needed before claiming a complete quality audit.
 
 ## Verification
