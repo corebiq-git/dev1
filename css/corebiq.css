@@ -4,7 +4,7 @@
 @import url("./week-calendar.css");
 
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Outfit,"Google Sans",sans-serif;color:var(--text);background:var(--surface-soft)}
+html,body{margin:0;min-height:100%;font-family:var(--font-family);color:var(--text);background:var(--surface-soft)}
 button,input,select,textarea{font:inherit}
 button{border:0}
 body{overflow-x:hidden}
@@ -137,7 +137,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   --ledger-muted:var(--muted)!important;
   --ledger-border:var(--outline-soft)!important;
   color:var(--text);
-  font-family:Outfit,"Google Sans",sans-serif!important;
+  font-family:var(--font-family)!important;
   font-size:14px;
   line-height:1.5;
 }
@@ -151,7 +151,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
   border-color:var(--outline)!important;
   border-radius:10px!important;
   color:var(--text)!important;
-  font-family:Outfit,"Google Sans",sans-serif!important;
+  font-family:var(--font-family)!important;
   font-size:14px!important;
 }
 
@@ -163,7 +163,7 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 
 .module-container button{
   border-radius:var(--care-button-radius)!important;
-  font-family:Outfit,"Google Sans",sans-serif!important;
+  font-family:var(--font-family)!important;
   font-size:14px!important;
 }
 
@@ -276,4 +276,14 @@ textarea.form-control{height:auto;padding:12px;resize:vertical}
 
 #letterhead-module .studio-actions .action-button .material-symbols-rounded{
   color:#202124!important;
+}
+
+/* Shared application typography; preserve icon and print font families. */
+@media screen {
+:is(#app-container,.module-container) :is(.form-input,.form-label,.btn,.btn-primary,.btn-outline,.btn-whatsapp){font-family:var(--font-family)!important}
+:is(#app-container,.module-container) .form-input{font-size:var(--font-input)!important;font-weight:var(--weight-normal)}
+:is(#app-container,.module-container) .form-label{font-size:var(--font-label)!important;font-weight:var(--weight-medium);letter-spacing:var(--tracking-label)}
+:is(#app-container,.module-container) :is(.btn,.btn-primary,.btn-outline,.btn-whatsapp){font-size:var(--font-button);font-weight:var(--weight-semibold)}
+:is(#app-container,.module-container) .modal-header h3{font-size:var(--font-form-title);font-weight:var(--weight-semibold)}
+:is(#app-container,.module-container) .section-header{font-size:var(--font-card-title);font-weight:var(--weight-semibold)}
 }
