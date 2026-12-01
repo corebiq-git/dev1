@@ -536,7 +536,7 @@ export function mountModuleList(view) {
             group.toggleAttribute('data-care-page-hidden',
                 ![...group.querySelectorAll(activeRowSelector)].some(row => shown.has(row)));
         });
-        footer.hidden = candidates.length === 0;
+        footer.hidden = candidates.length === 0 || (view.id === 'view-contacts' && range.pages <= 1);
         status.textContent = rows.length ? `${range.start + 1}–${range.end} of ${rows.length}` : 'No matching records';
         previous.disabled = page === 0;
         next.disabled = page + 1 >= range.pages;
