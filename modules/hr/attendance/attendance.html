@@ -176,7 +176,7 @@
     </div>
 
     <!-- MODAL: MARK ATTENDANCE -->
-    <div class="modal-overlay" id="attModal">
+    <div class="modal-overlay care-entry-modal" id="attModal">
         <div class="modal-container">
             <div class="modal-header">
                 <h3>Mark Attendance</h3>
@@ -220,7 +220,7 @@
                         </div>
                     </div>
 
-                    <div style="text-align: right; margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <div class="care-form-actions" style="text-align: right; margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
                         <button type="button" class="btn-outline" onclick="window.closeAttModal()">Cancel</button>
                         <button type="button" class="btn-outline" onclick="window.resetAttForm()">Clear Form</button>
                         <button type="button" class="btn-primary" id="saveAttBtn" onclick="window.saveAttendance()">
@@ -233,7 +233,7 @@
     </div>
 
     <!-- MODAL: BULK ATTENDANCE -->
-    <div class="modal-overlay" id="bulkAttendanceModal">
+    <div class="modal-overlay care-entry-modal" id="bulkAttendanceModal">
         <div class="modal-container">
             <div class="modal-header">
                 <h3>Bulk Post Attendance</h3>
@@ -257,7 +257,7 @@
                         <tbody id="bulkAttendanceBody"><tr><td colspan="3" style="text-align:center;">Choose a date and branch.</td></tr></tbody>
                     </table>
                 </div>
-                <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+                <div class="care-form-actions" style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
                     <button type="button" class="btn-outline" onclick="window.closeBulkAttendance()">Cancel</button>
                     <button type="button" class="btn-primary" id="submitBulkAttendanceBtn" onclick="window.submitBulkAttendance()">Submit Attendance</button>
                 </div>
@@ -266,7 +266,7 @@
     </div>
 
     <!-- MODAL: LEAVE REQUEST -->
-    <div class="modal-overlay" id="leaveModal">
+    <div class="modal-overlay care-entry-modal" id="leaveModal">
         <div class="modal-container small">
             <div class="modal-header">
                 <h3>Request Leave</h3>
@@ -298,7 +298,7 @@
                             <textarea id="leaveReason" class="form-input" rows="3" placeholder="Please specify reason..." required></textarea>
                         </div>
                     </div>
-                    <div style="text-align: right; margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+                    <div class="care-form-actions" style="text-align: right; margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
                         <button type="button" class="btn-outline" onclick="window.closeLeaveModal()">Cancel</button>
                         <button type="button" class="btn-primary" id="submitLeaveBtn" onclick="window.submitLeaveRequest()">Submit Request</button>
                     </div>
