@@ -2,7 +2,7 @@ import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
 import { auth, db } from '../../../js/firebase-config.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
-import { collection, getDocs, limit, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, getDocs, limit, query, where, startAfter } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 const root=document.getElementById('corebiq-ai');
 const searchInput=document.getElementById('aiPatientSearch');
@@ -18,16 +18,18 @@ let visiblePatients=[];
 let activeUser=null;
 
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(value)||0);
+const moneyFormatter=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+const money=value=>moneyFormatter.format(Number(value)||0);
 const dateValue=value=>{
   const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(!match)return null;
   const date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
   return date.getFullYear()===Number(match[1])&&date.getMonth()===Number(match[2])-1&&date.getDate()===Number(match[3])?date:null;
 };
+const dateFormatter=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 const formatDate=value=>{
   const date=dateValue(value);
-  return date?new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(date):'Not recorded';
+  return date?dateFormatter.format(date):'Not recorded';
 };
 const formatTime=value=>{
   const match=String(value||'').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
@@ -87,28 +89,44 @@ function renderSuggestions(matches){
   suggestions.classList.add('show');
 }
 
-async function loadPatientAppointments(patient){
-  if(!patient.mobile)return [];
+async function loadPatientAppointments(patient,version){
+  const summary={due:0,completedCount:0,total:0,lastService:null,upcoming:null,recent:[]};
+  if(!patient.mobile)return summary;
   const constraints=[where('mobile','==',String(patient.mobile))];
   const branch=activeUser.role==='admin'?patient.branch:activeUser.branch;
   if(branch)constraints.push(where('branch','==',branch));
-  const appointmentQuery=query(collection(db,'appointments'),...constraints);
-  const snapshot=await getDocs(appointmentQuery);
-  return snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-}
-
-function renderPatient(patient,appointments){
-  const patientName=patient.name||'Unnamed patient';
-  const due=appointments.reduce((total,appointment)=>total+(Number(appointment.balance)||0),0);
-  const completed=appointments.filter(appointment=>String(appointment.status||'').toLowerCase()==='completed');
-  const lastService=[...completed].sort(dayOrder)[0]||null;
   const today=new Date();
   today.setHours(0,0,0,0);
-  const upcoming=appointments.filter(appointment=>{
-    const date=dateValue(appointment.date);
-    return date&&date>=today&&String(appointment.status||'').toLowerCase()==='pending';
-  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.time||'').localeCompare(String(b.time||'')))[0]||null;
-  const recent=[...appointments].sort(dayOrder).slice(0,6);
+  let cursor=null;
+  while(version===searchVersion && root.isConnected){
+    const snapshot=await getDocs(query(collection(db,'appointments'),...constraints,...(cursor?[startAfter(cursor)]:[]),limit(100)));
+    if(version!==searchVersion || !root.isConnected)return null;
+    for(const doc of snapshot.docs){
+      const appointment={id:doc.id,...doc.data()};
+      summary.total++;
+      summary.due+=Number(appointment.balance)||0;
+      const status=String(appointment.status||'').toLowerCase();
+      if(status==='completed'){
+        summary.completedCount++;
+        if(!summary.lastService||dayOrder(appointment,summary.lastService)<0)summary.lastService=appointment;
+      }
+      if(status==='pending'){
+        const date=dateValue(appointment.date);
+        if(date&&date>=today&&(!summary.upcoming||dayOrder(appointment,summary.upcoming)>0))summary.upcoming=appointment;
+      }
+      summary.recent.push(appointment);
+      summary.recent.sort(dayOrder);
+      if(summary.recent.length>6)summary.recent.pop();
+    }
+    if(snapshot.size<100)return summary;
+    cursor=snapshot.docs[snapshot.docs.length-1];
+  }
+  return null;
+}
+
+function renderPatient(patient,summary){
+  const patientName=patient.name||'Unnamed patient';
+  const {due,completedCount,total,lastService,upcoming,recent}=summary;
   const dueClass=due>0.005?'due':due<-.005?'credit':'';
   const dueLabel=due>0.005?'Outstanding due':due<-.005?'Credit / excess':'Outstanding due';
   const dueText=due>0.005?money(due):due<-.005?money(Math.abs(due)):'No due';
@@ -135,7 +153,7 @@ function renderPatient(patient,appointments){
       <div class="ai-metrics">
         <div class="ai-metric"><span class="ai-metric-label"><span class="material-symbols-rounded">account_balance_wallet</span>${dueLabel}</span><strong class="ai-metric-value ${dueClass}">${dueText}</strong><span class="ai-metric-note">${due<-.005?'Available credit':due>0.005?'Across recorded appointments':'All recorded appointments settled'}</span></div>
         <div class="ai-metric"><span class="ai-metric-label"><span class="material-symbols-rounded">event_available</span>Last service</span><strong class="ai-metric-value">${escapeHtml(lastServiceText)}</strong><span class="ai-metric-note">${lastServiceNote||'Completed visits only'}</span></div>
-        <div class="ai-metric"><span class="ai-metric-label"><span class="material-symbols-rounded">medical_services</span>Completed sessions</span><strong class="ai-metric-value">${completed.length}</strong><span class="ai-metric-note">Based on completed appointments</span></div>
+        <div class="ai-metric"><span class="ai-metric-label"><span class="material-symbols-rounded">medical_services</span>Completed sessions</span><strong class="ai-metric-value">${completedCount}</strong><span class="ai-metric-note">Based on completed appointments</span></div>
         <div class="ai-metric"><span class="ai-metric-label"><span class="material-symbols-rounded">upcoming</span>Next appointment</span><strong class="ai-metric-value">${escapeHtml(nextText)}</strong><span class="ai-metric-note">${nextNote||'No upcoming pending appointment'}</span></div>
       </div>
       <div class="ai-detail-grid">
@@ -143,7 +161,7 @@ function renderPatient(patient,appointments){
           <div class="ai-detail-line"><span>Category</span><strong>${escapeHtml(patient.category||'Not recorded')}</strong></div>
           <div class="ai-detail-line"><span>Branch</span><strong>${escapeHtml(patient.branch||'Not recorded')}</strong></div>
           <div class="ai-detail-line"><span>Last therapist</span><strong>${escapeHtml(lastService?.therapist||'Not recorded')}</strong></div>
-          <div class="ai-detail-line"><span>Total appointments</span><strong>${appointments.length}</strong></div>
+          <div class="ai-detail-line"><span>Total appointments</span><strong>${total}</strong></div>
         </section>
         <section class="ai-detail-card"><h3 class="ai-section-title"><span class="material-symbols-rounded">history</span>Recent appointments</h3>
           <div class="ai-history-wrap"><table class="ai-history"><thead><tr><th>Date</th><th>Therapist</th><th>Branch</th><th>Status</th><th>Balance</th></tr></thead><tbody>${recentRows}</tbody></table></div>
@@ -166,8 +184,8 @@ async function selectPatient(patientRecord){
   loading.hidden=false;
   searchButton.disabled=true;
   try{
-    const appointments=await loadPatientAppointments(patient);
-    if(version===searchVersion)renderPatient(patient,appointments);
+    const appointments=await loadPatientAppointments(patient,version);
+    if(appointments&&version===searchVersion&&root.isConnected)renderPatient(patient,appointments);
   }catch(error){
     console.error('COREBIQ AI patient lookup failed:',error);
     if(version===searchVersion)setError('Unable to load this patient’s appointment details. Check your account access and try again.');
