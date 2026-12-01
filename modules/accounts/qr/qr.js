@@ -6,16 +6,22 @@ import { auth } from '../../../js/firebase-config.js';
 
         window.qrPatientsCache = {};
 
-        // Helper to load external scripts dynamically
+        const scriptLoads = new Map();
         function loadExternalScript(src) {
-            return new Promise((resolve) => {
-                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+            if (scriptLoads.has(src)) return scriptLoads.get(src);
+            const promise = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
                 script.src = src;
                 script.onload = resolve;
+                script.onerror = () => { script.remove(); reject(new Error('Library load failed')); };
                 document.head.appendChild(script);
             });
+            scriptLoads.set(src, promise);
+            promise.catch(() => scriptLoads.delete(src));
+            return promise;
         }
+        const loadQR = () => window.QRious ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js');
+        const loadPDF = () => window.jspdf?.jsPDF ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
 
         // Helper to load images safely as a Promise (Crucial for Canvas rendering)
         function loadCanvasImage(src) {
@@ -28,8 +34,6 @@ import { auth } from '../../../js/firebase-config.js';
         }
 
         async function initQRModule() {
-            await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js');
-            await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
             window.loadQRPatients();
         }
 
@@ -122,6 +126,7 @@ import { auth } from '../../../js/firebase-config.js';
             ctx.fillRect(0, 0, width, 140);
 
             try {
+                await loadQR();
                 // Preload logos
                 const mainLogo = await loadCanvasImage('assets/name.png');
                 // 3. Draw Header Logo
@@ -225,7 +230,7 @@ import { auth } from '../../../js/firebase-config.js';
         };
 
         // 5. Download Handlers
-        window.downloadQR = function(format) {
+        window.downloadQR = async function(format) {
             const cvs = document.getElementById('compositeCanvas');
             const patientName = document.getElementById('qrPatientSearch').value.split('-')[0].trim().replace(/\s+/g, '_') || 'Patient';
             const fileName = `COREBIQ_Payment_Request_${patientName}`;
@@ -236,6 +241,7 @@ import { auth } from '../../../js/firebase-config.js';
                 link.href = cvs.toDataURL('image/jpeg', 1.0);
                 link.click();
             } else if (format === 'pdf') {
+                try { await loadPDF(); } catch (e) { alert('PDF library unavailable. Please retry.'); return; }
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
                 const imgData = cvs.toDataURL('image/jpeg', 1.0);
