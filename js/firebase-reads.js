@@ -3,6 +3,24 @@ import { collection, getDocs, query, where, orderBy } from 'https://www.gstatic.
 
 // Coalesce concurrent identical reads only; never cache completed snapshots.
 const pending = new Map();
+const directoryCache = new Map();
+const DIRECTORY_TTL = 30000;
+auth.onAuthStateChanged(() => directoryCache.clear());
+window.addEventListener('care:directory-changed', () => directoryCache.clear());
+function directoryRead(key, loader) {
+    const uid = auth.currentUser?.uid;
+    const profile = window.currentUser;
+    if (!uid || !profile) return sharedRead(key, loader);
+    const scoped = JSON.stringify([uid, profile.role, profile.branch, key]);
+    const now = Date.now();
+    for (const [k, entry] of directoryCache) if (entry.expires <= now) directoryCache.delete(k);
+    const cached = directoryCache.get(scoped);
+    if (cached) return Promise.resolve(cached.snapshot);
+    return sharedRead(key, loader).then(snapshot => {
+        if (auth.currentUser?.uid === uid && window.currentUser === profile) directoryCache.set(scoped, { snapshot, expires: Date.now() + DIRECTORY_TTL });
+        return snapshot;
+    });
+}
 export function sharedRead(key, loader) {
     const uid = auth.currentUser?.uid;
     const profile = window.currentUser;
@@ -16,14 +34,14 @@ export function sharedRead(key, loader) {
     return request;
 }
 export function readBranches(ordered = false) {
-    return sharedRead(ordered ? 'branches:name' : 'branches:unordered', () => getDocs(ordered
+    return directoryRead(ordered ? 'branches:name' : 'branches:unordered', () => getDocs(ordered
         ? query(collection(db, 'branches'), orderBy('name'))
         : collection(db, 'branches')));
 }
 
 export function readEmployees(kind, isAdmin, branch) {
     if (!['staff', 'therapists'].includes(kind)) throw new Error('Invalid employee collection');
-    return sharedRead([kind, isAdmin, branch], () => getDocs(isAdmin
+    return directoryRead([kind, isAdmin, branch], () => getDocs(isAdmin
         ? collection(db, kind)
         : query(collection(db, kind), where('branch', '==', branch))));
 }
