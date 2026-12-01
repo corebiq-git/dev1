@@ -1,8 +1,9 @@
+import { patientAppointmentPages } from '../../../js/appointment-queries.js';
 import '../../../js/corebiq-locale.js';
 import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { auth } from '../../../js/firebase-config.js';
         import { db } from '../../../js/firebase-config.js'; 
-        import { collection, query, where, getDocs, orderBy, startAt, endAt, limit, startAfter } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, orderBy, startAt, endAt, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.qrPatientsCache = {};
 
@@ -107,14 +108,11 @@ import { auth } from '../../../js/firebase-config.js';
                 
                 let opBalance = 0;
                 try {
-                    let aptsQ = query(collection(db, "appointments"), where("mobile", "==", pData.mobile));
-                    if (window.currentUser && window.currentUser.role !== 'admin') {
-                        aptsQ = query(collection(db, "appointments"), where("mobile", "==", pData.mobile), where("branch", "==", window.currentUser.branch));
-                    }
+                    const readPage = patientAppointmentPages({ mobile: pData.mobile });
                     // Preserve legacy numeric-string balances while bounding each response.
                     let cursor = null;
                     while (isCurrent()) {
-                        const page = await getDocs(query(aptsQ, ...(cursor ? [startAfter(cursor)] : []), limit(100)));
+                        const page = await readPage(cursor);
                         if (!isCurrent()) return;
                         page.forEach(doc => { opBalance += parseFloat(doc.data().balance) || 0; });
                         if (page.size < 100) break;
