@@ -71,34 +71,30 @@
     }
 
     function drawCardBackground() {
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        context.fillStyle = '#EAF0F6';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.save();
-        context.shadowColor = 'rgba(18, 38, 63, .16)';
-        context.shadowBlur = 28;
-        context.shadowOffsetY = 10;
         context.fillStyle = '#FFFFFF';
-        roundedRect(30, 30, 1140, 640, 30);
-        context.fill();
-        context.restore();
-
-        context.save();
-        roundedRect(30, 30, 1140, 640, 30);
-        context.clip();
-        const header = context.createLinearGradient(30, 30, 770, 160);
-        header.addColorStop(0, '#102C59');
-        header.addColorStop(1, '#1A5276');
-        context.fillStyle = header;
-        context.fillRect(30, 30, 1140, 145);
-        context.fillStyle = '#19A7A1';
-        context.fillRect(30, 168, 1140, 7);
-        context.restore();
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.strokeStyle='#E2E8F0'; context.lineWidth=2;
+        roundedRect(30,30,1140,640,24); context.stroke();
+        const header=context.createLinearGradient(50,0,1150,0);
+        header.addColorStop(0,'#EDF5FC');header.addColorStop(1,'#EFF9F4');
+        context.fillStyle=header;roundedRect(50,50,1100,120,16);context.fill();
     }
-
     function drawCompanyName(name) {
-        drawText(name || 'Company name', 72, 112, 700, '700 26px Inter, Arial, sans-serif', '#FFFFFF');
-        drawText('BANK DETAILS CARD', 72, 151, 700, '600 26px Inter, Arial, sans-serif', '#D5E8F5');
+        drawText(name || 'Company name',72,105,1000,'700 34px Inter, Arial, sans-serif','#173C63');
+        drawText('Bank details',72,145,1000,'500 24px Inter, Arial, sans-serif','#64748B');
+    }
+    function drawDetailIcon(index,x,y) {
+        const paths=[
+          'M3 5H21V19H3Z M3 10H21 M6 15H10',
+          'M12 3A4 4 0 1 0 12 11A4 4 0 1 0 12 3 M4 21V18Q4 13 12 13Q20 13 20 18V21',
+          'M2 8L12 2L22 8Z M4 21H20 M6 10V18 M12 10V18 M18 10V18',
+          'M9 3L6 21 M18 3L15 21 M3 9H21 M2 15H20',
+          'M13 2L4 14H11L10 22L20 10H13Z',
+          'M5 3H9L11 8L8 11Q10 16 15 17L18 14L22 17V21Q5 23 3 5Z'
+        ];
+        context.save();context.translate(x,y);context.scale(1.25,1.25);
+        context.strokeStyle='#64748B';context.lineWidth=1.6;context.lineCap='round';context.lineJoin='round';
+        context.stroke(new Path2D(paths[index]));context.restore();
     }
 
     function drawQrPanel(message) {
@@ -133,19 +129,13 @@
             ['CONTACT', fields.phone.value.trim()]
         ];
         let detailY = 232;
-        for (const [label, value] of details) {
-            drawText(label, 72, detailY, 270, '700 26px Inter, Arial, sans-serif', '#137D83');
-            context.fillStyle = '#102C59';
-            roundedRect(354, detailY - 30, 446, 44, 10);
-            context.fill();
-            drawText(value || 'Not provided', 374, detailY, 400, '600 26px Inter, Arial, sans-serif', '#FFFFFF');
-            context.strokeStyle = '#E7EDF3';
-            context.lineWidth = 2;
-            context.beginPath();
-            context.moveTo(72, detailY + 18);
-            context.lineTo(800, detailY + 18);
-            context.stroke();
-            detailY += 68;
+        for (const [index,[label,value]] of details.entries()) {
+            drawDetailIcon(index,72,detailY-25);
+            drawText(label,116,detailY,240,'500 22px Inter, Arial, sans-serif','#64748B');
+            drawText(value || 'Not provided',370,detailY,430,'600 26px Inter, Arial, sans-serif','#24364B');
+            context.strokeStyle='#EDF1F5';context.lineWidth=1;
+            context.beginPath();context.moveTo(72,detailY+20);context.lineTo(800,detailY+20);context.stroke();
+            detailY+=68;
         }
         drawQrPanel(validUpi ? 'UPI QR CODE' : 'Enter a valid UPI ID');
 
