@@ -2,6 +2,7 @@ const pageSize = 10;
 
 // Existing module actions, or the first editable field of an inline create form.
 const addTargets = {
+    'view-company': '#editCompanyBtn',
     'view-branches': '#editBranchBtnForm',
     'view-qr': '.qr-add',
     'view-appointments': '.new-btn',
@@ -212,7 +213,7 @@ export function mountModuleCard(view, title, home) {
         target.setAttribute('aria-label', originalLabel || 'Add ' + title);
         target.title = originalLabel || 'Add ' + title;
         target.classList.add('care-module-add');
-        target.textContent = '+ Add';
+        target.textContent = view.id === 'view-company' ? 'Edit' : '+ Add';
         actions.append(target);
     } else if (target) {
         const add = addButton('+ Add');
