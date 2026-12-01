@@ -106,7 +106,7 @@
   <div id="publicBookingList" class="public-booking-list"><div class="public-booking-empty">Loading public booking requests…</div></div>
 </section>
 
-<div class="modal" id="aptModal">
+<div class="modal care-entry-modal" id="aptModal">
   <div class="modal-box">
     <div class="modal-head"><h3 id="formTitle">New Appointment</h3><button class="close" onclick="window.closeAppointmentForm()"><span class="material-symbols-rounded">close</span></button></div>
     <div class="modal-body">
@@ -150,7 +150,7 @@
           <div class="field"><label>Payment Remarks</label><input id="aptPaymentRemarks" class="form-input"></div>
         </div>
       </div>
-      <div class="form-actions"><button type="button" class="btn" onclick="window.resetAptForm()">Clear Form</button><button type="submit" class="btn primary" id="saveAptBtn">Save Appointment</button></div>
+      <div class="form-actions care-form-actions"><button type="button" class="btn" onclick="window.closeAppointmentForm()">Cancel</button><button type="submit" class="btn primary" id="saveAptBtn">Save Appointment</button></div>
       </form>
     </div>
   </div>
