@@ -72,7 +72,8 @@ import { printA4Document, downloadA4JpegDocument, downloadA4PdfDocument, downloa
             try {
                 await downloadA4PdfDocument(
                     document.querySelector('#report-module .a4-canvas'),
-                    'Physiotherapy_Report'
+                    'Physiotherapy_Report',
+                    { multiPage: true }
                 );
             } catch (error) {
                 console.error('Report PDF download failed:', error);
