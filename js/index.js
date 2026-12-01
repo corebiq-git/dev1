@@ -941,7 +941,7 @@ window.toggleCalculator = function() {
 
     if (contentDiv && contentDiv.innerHTML.trim() === '') {
         contentDiv.innerHTML =
-            '<iframe src="modules/tools/calc/calc.html?v=' + Date.now() +
+            '<iframe src="modules/tools/calc/calc.html?v=' + encodeURIComponent(window.COREBIQ_APP_VERSION || 'v1.2') +
             '" style="width:100%;height:100%;border:none;background:transparent"></iframe>';
     }
 };
