@@ -503,5 +503,27 @@
 .apt-date-display>input[type=date]::-webkit-datetime-edit{color:transparent!important}
 .apt-date-display>input[type=date]::-webkit-calendar-picker-indicator{opacity:1}
 .apt-date-text{position:absolute;left:12px;right:32px;top:50%;transform:translateY(-50%);pointer-events:none;color:#334155;font-size:13px;white-space:nowrap;overflow:hidden}
-.apt-date-display:focus-within>input[type=date],.apt-date-display:focus-within>input[type=date]::-webkit-datetime-edit{color:#334155!important}
-.apt-date-display:focus-within>.apt-date-text{visibility:hidden}
+
+
+/* Keep the native picker interactive but render only the day-first overlay. */
+#appointment-module .apt-date-display > input[type=date] {
+ color:transparent!important;-webkit-text-fill-color:transparent!important;
+}
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit,
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit-fields-wrapper,
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit-day-field,
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit-month-field,
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit-year-field,
+#appointment-module .apt-date-display > input[type=date]::-webkit-datetime-edit-text {
+ color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important;
+}
+#appointment-module .apt-date-display > .apt-date-text {visibility:visible!important;color:#334155;font-size:14px}
+@media(max-width:767px){
+ #appointment-module .apt-date-display > .apt-date-text{font-size:16px}
+ #main-content #appointment-module #add-appointment-form .form-actions.care-form-actions {
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch;
+ }
+ #main-content #appointment-module #add-appointment-form .form-actions.care-form-actions > button {
+ width:100%!important;min-width:0!important;min-height:44px;border-radius:2px!important;margin:0!important;padding:10px 6px!important;white-space:normal;line-height:1.25;
+ }
+}
