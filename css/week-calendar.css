@@ -1,7 +1,7 @@
 /* Weekly date picker shared by the Dashboard and Appointments. */
 .dashboard-week-card {
     min-width: 0;
-    padding: clamp(12px, 2vw, 18px);
+    padding: clamp(var(--space-md, 12px), 2vw, 18px);
     border: 1px solid var(--care-line);
     border-radius: 20px;
     background: #fff;
@@ -12,7 +12,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title controls" "days days";
     align-items: center;
-    gap: 10px 8px;
+    gap: 10px var(--space-sm, 8px);
 }
 .dashboard-week-card .dashboard-week-title {
     grid-area: title;
@@ -22,7 +22,7 @@
     min-width: 0;
     margin: 0;
     color: #344054;
-    font-size: 16px !important;
+    font-size: var(--font-card-title, 16px) !important;
     font-weight: 700;
 }
 .dashboard-week-title > .material-symbols-rounded { color: var(--care-icon); font-size: 20px; }
@@ -35,7 +35,7 @@
     place-items: center;
     padding: 4px 8px;
     border: 1px solid var(--care-line);
-    border-radius: 8px;
+    border-radius: var(--radius-input, 8px);
     background: #fff;
     color: #475467;
     font-size: 13px !important;
@@ -76,8 +76,8 @@
 .dashboard-week-day-number { font-size: clamp(15px, 4vw, 18px); font-weight: 750; line-height: 1.15; }
 .dashboard-week-day-year { color: var(--care-icon); font-size: 10px; }
 .dashboard-week-card .dashboard-week-day[aria-pressed="true"] {
-    border-color: var(--care-yellow);
-    background: var(--care-yellow);
+    border-color: var(--accent-soft, var(--care-yellow));
+    background: var(--accent-soft, var(--care-yellow));
     color: var(--care-charcoal);
 }
 .dashboard-week-day[aria-pressed="true"] :is(.dashboard-week-day-name, .dashboard-week-day-year) { color: inherit; }
@@ -85,4 +85,13 @@
     .dashboard-week-header { column-gap: 4px; }
     .dashboard-week-card .dashboard-week-title { gap: 4px; font-size: 14px !important; }
     .dashboard-week-card .dashboard-week-control { padding-inline: 6px; font-size: 12px !important; }
+}
+
+/* Keep the complete date range readable on narrow mobile screens. */
+@media (max-width: 480px) {
+    .dashboard-week-header { grid-template-areas: "title title" "controls controls" "days days"; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+    .dashboard-week-title-copy { min-width: 0; }
+    .dashboard-week-range { font-size: var(--font-caption,11px); line-height: 1.3; }
+    .dashboard-week-controls { justify-content: flex-end; }
+    .dashboard-week-card .dashboard-week-control { min-height: 36px; padding-inline: 8px; font-size: var(--font-sm,12px) !important; }
 }
