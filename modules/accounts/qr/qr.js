@@ -2,7 +2,7 @@ import '../../../js/corebiq-locale.js';
 import { normalizeDateKey, formatDisplayDate } from '../../../js/date-utils.js';
 import { auth } from '../../../js/firebase-config.js';
         import { db } from '../../../js/firebase-config.js'; 
-        import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, orderBy, startAt, endAt, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         window.qrPatientsCache = {};
 
@@ -33,32 +33,63 @@ import { auth } from '../../../js/firebase-config.js';
             });
         }
 
-        async function initQRModule() {
-            window.loadQRPatients();
+        let searchTimer, searchVersion = 0, balanceVersion = 0;
+        function initQRModule() {
+            const input = document.getElementById('qrPatientSearch');
+            if (!input) return;
+            input.oninput = () => {
+                if (Object.hasOwn(window.qrPatientsCache, input.value)) {
+                    clearTimeout(searchTimer);
+                    ++searchVersion;
+                    return;
+                }
+                ++balanceVersion;
+                ++searchVersion;
+                clearTimeout(searchTimer);
+                window.qrPatientsCache = Object.create(null);
+                document.getElementById('qr-patients-datalist').replaceChildren();
+                document.getElementById('qrMobile').value = '';
+                document.getElementById('qrAmount').value = '';
+                searchTimer = setTimeout(() => window.loadQRPatients(), 300);
+            };
         }
 
         window.loadQRPatients = async function() {
+            const input = document.getElementById('qrPatientSearch');
             const dataList = document.getElementById('qr-patients-datalist');
-            if(!dataList) return;
+            const term = input?.value.trim();
+            const version = ++searchVersion;
+            const user = window.currentUser;
+            if (!dataList || !term || term.length < 2 || !auth.currentUser || !user || (user.role !== 'admin' && !user.branch)) return;
+            const uid = auth.currentUser.uid;
+            const field = /^\+?\d+$/.test(term) ? 'mobile' : 'name';
+            const filters = user.role === 'admin' ? [] : [where('branch', '==', user.branch)];
             try {
-                let q = query(collection(db, "patients"));
-                if (window.currentUser && window.currentUser.role !== 'admin') {
-                    q = query(collection(db, "patients"), where("branch", "==", window.currentUser.branch));
-                }
-                
-                const snap = await getDocs(q);
-                let html = '';
-                window.qrPatientsCache = {};
+                const snap = await getDocs(query(collection(db, 'patients'), ...filters,
+                    orderBy(field), startAt(term), endAt(term + '\uf8ff'), limit(20)));
+                if (version !== searchVersion || !input.isConnected || input.value.trim() !== term || auth.currentUser?.uid !== uid || window.currentUser !== user) return;
+                const cache = Object.create(null);
+                const options = [];
                 snap.forEach(doc => {
                     const p = doc.data();
-                    if(p.name && p.mobile) {
-                        // Store full object but only show Name in dropdown
-                        window.qrPatientsCache[p.mobile] = p;
-                        html += `<option value="${p.mobile}">${p.name}</option>`;
-                    }
+                    if (!p.name || !p.mobile) return;
+                    const key = String(p.mobile);
+                    cache[key] = { name: p.name, mobile: p.mobile };
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.label = p.name;
+                    options.push(option);
                 });
-                dataList.innerHTML = html;
-            } catch(e) { console.error("Error loading QR patients: ", e); }
+                window.qrPatientsCache = cache;
+                dataList.replaceChildren(...options);
+                input.setCustomValidity('');
+            } catch(e) {
+                if (version === searchVersion && input.isConnected) {
+                    input.setCustomValidity('Patient search unavailable. Please retry.');
+                    input.reportValidity();
+                }
+                console.error('Error loading QR patients', e);
+            }
         };
 
         window.handleQRPatientSelect = async function() {
@@ -66,6 +97,9 @@ import { auth } from '../../../js/firebase-config.js';
             const pData = window.qrPatientsCache[selectedMobile];
             
             if (pData) {
+                const version = ++balanceVersion;
+                const amountInput = document.getElementById('qrAmount');
+                const isCurrent = () => version === balanceVersion && amountInput.isConnected;
                 // Clear search bar and show name, log mobile
                 document.getElementById('qrPatientSearch').value = pData.name;
                 document.getElementById('qrMobile').value = pData.mobile || '';
@@ -80,9 +114,11 @@ import { auth } from '../../../js/firebase-config.js';
                     const aptsSnap = await getDocs(aptsQ);
                     aptsSnap.forEach(doc => { opBalance += parseFloat(doc.data().balance) || 0; });
                     
+                    if (!isCurrent()) return;
                     document.getElementById('qrAmount').value = opBalance > 0 ? opBalance.toFixed(2) : '';
                     if(opBalance <= 0) alert("This patient currently has no pending dues.");
                 } catch(e) { 
+                    if (!isCurrent()) return;
                     console.error("Error fetching balance", e); 
                     document.getElementById('qrAmount').value = '';
                 }
@@ -319,6 +355,11 @@ import { auth } from '../../../js/firebase-config.js';
             }catch(e){list.textContent='Saved QR requests unavailable.';}
         };
         window.openQRForm=()=>{
+            ++searchVersion; ++balanceVersion; clearTimeout(searchTimer);
+            window.qrPatientsCache = Object.create(null);
+            document.getElementById('qr-patients-datalist').replaceChildren();
+            document.getElementById('qrPatientSearch').setCustomValidity('');
+            initQRModule();
             generatedRequest=null;
             for(const id of ['qrPatientSearch','qrMobile','qrAmount'])document.getElementById(id).value='';
             document.getElementById('qrEditor').hidden=false;
@@ -326,7 +367,7 @@ import { auth } from '../../../js/firebase-config.js';
             document.getElementById('qrActionButtons').style.display='none';
             document.getElementById('preview-placeholder').style.display='';
         };
-        window.closeQRForm=()=>{document.getElementById('qrEditor').hidden=true;generatedRequest=null;};
+        window.closeQRForm=()=>{++searchVersion; ++balanceVersion; clearTimeout(searchTimer); window.qrPatientsCache = Object.create(null);document.getElementById('qrEditor').hidden=true;generatedRequest=null;};
         window.saveGeneratedQR=()=>{
             if(!generatedRequest)return alert('Generate a QR first.');
             try{
