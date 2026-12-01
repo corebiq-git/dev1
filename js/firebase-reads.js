@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { collection, getDocs, query, where, orderBy } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 // Coalesce concurrent identical reads only; never cache completed snapshots.
 const pending = new Map();
@@ -15,8 +15,10 @@ export function sharedRead(key, loader) {
     request.then(release, release);
     return request;
 }
-export function readBranches() {
-    return sharedRead('branches:unordered', () => getDocs(collection(db, 'branches')));
+export function readBranches(ordered = false) {
+    return sharedRead(ordered ? 'branches:name' : 'branches:unordered', () => getDocs(ordered
+        ? query(collection(db, 'branches'), orderBy('name'))
+        : collection(db, 'branches')));
 }
 
 export function readEmployees(kind, isAdmin, branch) {
