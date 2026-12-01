@@ -612,19 +612,16 @@ window.formatIndianDate = function(dateStr) {
 
 /* -------------------------------------------------------
    COMPONENT LOADER
-   Cache-busted so changed header/sidebar/bottomnav files
-   are not trapped behind browser/CDN cache.
+   Stable release URL permits conditional HTTP revalidation.
+   Bump COREBIQ_APP_VERSION when publishing a release.
 ------------------------------------------------------- */
 window.fetchFresh = async function(filename) {
     const separator = filename.includes('?') ? '&' : '?';
-    const url = `${filename}${separator}v=${Date.now()}`;
+    const url = `${filename}${separator}v=${encodeURIComponent(window.COREBIQ_APP_VERSION || 'v1.2')}`;
 
     return fetch(url, {
-        cache: 'no-store',
-        signal: globalThis.AbortSignal?.timeout?.(12000),
-        headers: {
-            'Cache-Control': 'no-cache'
-        }
+        cache: 'no-cache',
+        signal: globalThis.AbortSignal?.timeout?.(12000)
     });
 };
 
