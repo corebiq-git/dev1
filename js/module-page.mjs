@@ -16,7 +16,7 @@ const addTargets = {
     'view-payroll': '#payroll-add',
     'view-therapist': '#therapist-add-popup',
     'view-ledgers': '#lName',
-    'view-users': '#editUserEmail'
+    'view-users': '#addUserPopup'
 };
 const legacyHeadings = {
     'view-appointments': '.appointment-page-header',
