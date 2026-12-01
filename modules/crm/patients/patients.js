@@ -1,4 +1,4 @@
-import { readBranches } from '../../../js/firebase-reads.js';
+import { readBranches, sharedRead } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 import { indianMobileDigits } from '../../../js/indian-phone.mjs';
 import { normalizePatientName, patientBranchFilters } from '../../../js/patient-search.mjs';
@@ -321,21 +321,17 @@ import { auth, db } from "../../../js/firebase-config.js";
         window.loadPatients = async function() {
             const requestUid = auth.currentUser?.uid;
             const requestVersion = ++loadPatientsVersion;
-            const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadPatientsVersion;
+            const profile = window.currentUser;
+            const role = profile?.role, branch = profile?.branch;
+            const isCurrent = () => !!requestUid && auth.currentUser?.uid === requestUid && requestVersion === loadPatientsVersion && window.currentUser?.role === role && window.currentUser?.branch === branch;
             if (!requestUid) return;
             const tableBody = document.getElementById('patientTableBody');
             tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">Loading patients...</td></tr>';
 
             try {
-                let q;
-                // Admin gets all, Branch users get only their branch
-                if (window.currentUser && window.currentUser.role !== 'admin') {
-                    q = query(collection(db, "patients"), where("branch", "==", window.currentUser.branch));
-                } else {
-                    q = query(collection(db, "patients"));
-                }
-
-                const querySnapshot = await getDocs(q);
+                if (!profile || !role || (role !== 'admin' && (!branch || branch === 'Unknown'))) throw new Error('Patient directory access unavailable.');
+                const q = role === 'admin' ? query(collection(db, 'patients')) : query(collection(db, 'patients'), where('branch', '==', branch));
+                const querySnapshot = await sharedRead(['patient-directory', requestUid, role, branch || ''], () => getDocs(q));
                 if (!isCurrent()) return;
                 tableBody.innerHTML = ''; 
                 
