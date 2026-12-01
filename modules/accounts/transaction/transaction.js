@@ -972,6 +972,7 @@ window.transactionDateFilterChanged=()=>{
             if(await (window.careConfirm ?? window.confirm.bind(window))("Are you sure you want to permanently delete this transaction?")) {
                 try {
                     await deleteDoc(doc(db, "transactions", docId));
+                    window.dispatchEvent(new Event("care:transactions-changed"));
                     alert("Transaction deleted.");
                     window.loadTransactions();
                 } catch(error) {
@@ -1120,6 +1121,7 @@ window.transactionDateFilterChanged=()=>{
                     pendingManualTransaction = null;
                     alert("Transaction saved!");
                 }
+                window.dispatchEvent(new Event("care:transactions-changed"));
                 window.closeTxnForm();
                 window.loadTransactions();
             } catch (error) {
