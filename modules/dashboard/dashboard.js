@@ -1,9 +1,8 @@
-import { formatDisplayDate } from '../../js/date-utils.js';
+import { formatDisplayDate, normalizeDateKey } from '../../js/date-utils.js';
 import { readBranches, readEmployees, sharedRead } from '../../js/firebase-reads.js';
 import { normalizePatientName } from '../../js/patient-search.mjs';
-import { db } from '../../js/firebase-config.js';
+import { auth, db } from '../../js/firebase-config.js';
 import { reserveNextDocumentIds } from '../../js/document-ids.js';
-import { normalizeDateKey } from '../../js/date-utils.js';
 import { doc, getDoc, collection, getDocs, query, where, runTransaction, setDoc } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 
@@ -735,7 +734,6 @@ window.renderSalesTrend = function(transactions, period, range, total) {
     if (typeof Chart === 'undefined') return;
     const canvas = document.getElementById('salesTrendChart');
     if (!canvas) return;
-    if (window.salesTrendChartInstance) window.salesTrendChartInstance.destroy();
 
     const pad = value => String(value).padStart(2, '0');
     const start = range.start;
@@ -824,6 +822,7 @@ window.renderSalesTrend = function(transactions, period, range, total) {
         ? window.formatCorebiqCurrency(value)
         : `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+    window.salesTrendChartInstance?.destroy();
     window.salesTrendChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
@@ -941,7 +940,9 @@ window.updateDashboardAppointmentSummary = function(range) {
 let dashboardRequestSequence = 0;
 const dashboardInFlightRequests = new Map();
 window.fetchDashboardData = async function() {
-    if (!window.currentUser) return;
+    const uid = auth.currentUser?.uid;
+    const profile = window.currentUser;
+    if (!uid || !profile || (profile.role !== 'admin' && !profile.branch)) return;
 
     const errorBanner = document.getElementById('dash-error-banner');
     const errorText = document.getElementById('dash-error-text');
@@ -961,7 +962,7 @@ window.fetchDashboardData = async function() {
         attendanceConstraints.push(where('branch', '==', branch));
     }
 
-    const requestKey = JSON.stringify([window.currentUser.uid || window.currentUser.id || window.currentUser.email || '', window.currentUser.role, selectedDate, branch]);
+    const requestKey = JSON.stringify([uid, window.currentUser.role, selectedDate, branch]);
     let request = dashboardInFlightRequests.get(requestKey);
     if (!request) {
         request = Promise.all([
@@ -989,7 +990,7 @@ window.fetchDashboardData = async function() {
         document.getElementById('dashboardActivityList').textContent='Loading selected date…';const feeWarning=document.getElementById('dashboardFeeWarning');if(feeWarning)feeWarning.hidden=true;const activityCount=document.getElementById('dashboardActivityCount');if(activityCount)activityCount.textContent='';
         window.careActivityDate=selectedDate;window.careActivityCount=0;window.updateNotificationBell?.();
         const [appointmentsSnapshot, attendanceSnapshot, transactionsSnapshot] = await request;
-        if (requestSequence !== dashboardRequestSequence) return;
+        if (requestSequence !== dashboardRequestSequence || auth.currentUser?.uid !== uid || window.currentUser !== profile) return;
 
         const appointmentRecords = appointmentsSnapshot.docs.map(item => {
             const data = item.data();
@@ -1156,10 +1157,6 @@ window.renderChart = function(
 
         const ctx = canvas.getContext('2d');
 
-        if (window.apptChartInstance) {
-            window.apptChartInstance.destroy();
-        }
-
         const total =
             pending +
             completed +
@@ -1181,6 +1178,16 @@ window.renderChart = function(
                 ? ['No Data']
                 : ['Pending', 'Completed', 'Rescheduled', 'Cancelled'];
 
+        const existing = window.apptChartInstance;
+        if (existing?.canvas === canvas) {
+            existing.data.labels = labels;
+            existing.data.datasets[0].data = dataValues;
+            existing.data.datasets[0].backgroundColor = bgColors;
+            existing.options.plugins.tooltip.enabled = total > 0;
+            existing.update('none');
+            return;
+        }
+        existing?.destroy();
         window.apptChartInstance = new Chart(ctx, {
             type: 'doughnut',
             data: {
