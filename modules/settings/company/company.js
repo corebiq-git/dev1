@@ -178,6 +178,8 @@ import '../../../js/corebiq-locale.js';
                 ? editing
                 : inputs.length > 0 && inputs[0].hasAttribute('readonly');
 
+            const root = document.getElementById('company-module');
+            if (isEditing && root.classList.contains('company-editing')) return;
             if (isEditing) {
                 window.companyOriginalValues = Array.from(inputs, input => [input.id, input.value]);
             }
@@ -190,10 +192,14 @@ import '../../../js/corebiq-locale.js';
 
             saveActions.hidden = !isEditing;
             editButton.hidden = isEditing;
-            document.getElementById('company-module').classList.toggle('company-editing', isEditing);
+            root.classList.toggle('company-editing', isEditing);
+            root.querySelector('.company-edit-header').hidden = !isEditing;
+            if (isEditing) root.querySelector('.company-form-body').scrollTop = 0;
+            else window.companyOriginalValues = null;
         };
 
         window.cancelCompanyEdit = function() {
+            if (document.getElementById('saveCompanyBtn')?.disabled) return;
             if (window.companyOriginalValues) {
                 const originalValues = Object.fromEntries(window.companyOriginalValues);
                 window.companyOriginalValues.forEach(([id, value]) => {
@@ -211,6 +217,7 @@ import '../../../js/corebiq-locale.js';
             if (window.currentUser?.role !== 'admin') return;
             const btn = document.getElementById('saveCompanyBtn');
             const saveLabel = document.getElementById('save-company-label');
+            if (btn.disabled) return;
             saveLabel.innerText = "Saving...";
             btn.disabled = true;
 
@@ -266,13 +273,13 @@ import '../../../js/corebiq-locale.js';
                 } catch (storageError) {
                     console.warn('Unable to cache the updated company name:', storageError);
                 }
-                alert("Company details updated successfully!");
                 window.toggleEditMode(false);
+                alert("Company details updated successfully!");
             } catch (error) {
                 console.error("Firebase Save Error:", error);
                 alert("Failed to save changes. Please check your connection or database rules.");
             }
 
-            saveLabel.innerText = "Save changes";
+            saveLabel.innerText = "Save";
             btn.disabled = false;
         };
