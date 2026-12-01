@@ -5,7 +5,7 @@ import { db } from "../../../js/firebase-config.js";
         window.txnDataCache = {};
         window.allBranchesStringTxn = "";
 
-        document.getElementById("txnDate").value = new Date().toISOString().split('T')[0];
+        document.getElementById("txnDate").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
 
         window.loadBranchesForTxn = async function() {
             const select = document.getElementById('txnBranch');
@@ -204,7 +204,7 @@ import { db } from "../../../js/firebase-config.js";
             
             document.getElementById('saveTxnBtn').innerText = "Update Payment";
             const mc = document.getElementById('main-content');
-            if(mc) mc.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!voucherEditor.open) voucherEditor.showModal();
         }
 
         window.deleteTxn = async function(docId) {
@@ -221,7 +221,7 @@ import { db } from "../../../js/firebase-config.js";
             document.getElementById('transaction-form').reset();
             document.getElementById('txnDocId').value = ''; 
             document.getElementById('txnIdDisplay').value = 'Auto-Generated'; 
-            document.getElementById('txnDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('txnDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
             document.getElementById('saveTxnBtn').innerText = "Save Payment";
             if (window.currentUser && window.currentUser.role !== 'admin') {
                 document.getElementById('txnBranch').value = window.currentUser.branch;
@@ -230,6 +230,7 @@ import { db } from "../../../js/firebase-config.js";
 
         window.saveTransaction = async function() {
             const saveBtn = document.getElementById('saveTxnBtn');
+            if (saveBtn.disabled) return;
             const docId = document.getElementById('txnDocId').value; 
             
             const date = document.getElementById('txnDate').value;
@@ -279,8 +280,17 @@ import { db } from "../../../js/firebase-config.js";
                     alert("Payment saved!");
                 }
                 window.resetTxnForm();
+                voucherEditor.close();
                 window.loadTransactions();
             } catch (error) { console.error(error); alert("Failed to save."); }
             saveBtn.innerText = "Save Payment";
             saveBtn.disabled = false;
         }
+
+const voucherEditor = document.querySelector('#transaction-module #payments-editor');
+const voucherSave = voucherEditor.querySelector('#saveTxnBtn');
+const cancelVoucher = () => { if (!voucherSave.disabled) { window.resetTxnForm(); voucherEditor.close(); } };
+voucherEditor.addEventListener('cancel', e => { e.preventDefault(); cancelVoucher(); });
+voucherEditor.querySelector('#payments-close').addEventListener('click', cancelVoucher);
+voucherEditor.querySelector('#payments-cancel').addEventListener('click', cancelVoucher);
+document.querySelector('#transaction-module #payments-add').addEventListener('click', () => { if (!voucherSave.disabled) { window.resetTxnForm(); if (!voucherEditor.open) voucherEditor.showModal(); } });
