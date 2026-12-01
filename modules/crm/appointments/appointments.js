@@ -1,5 +1,5 @@
 import { formatDisplayDate } from '../../../js/date-utils.js';
-import { readBranches, readEmployees } from '../../../js/firebase-reads.js';
+import { readBranches, readEmployees, sharedRead } from '../../../js/firebase-reads.js';
 import {tryLedgerMaster} from '../../../js/ledger-master-service.js';
 function independentAppointmentDue(item) {
   if (['cancelled','canceled'].includes(String(item.status || '').trim().toLowerCase())) return 0;
@@ -244,12 +244,12 @@ window.searchAppointmentClients=input=>{
       const cacheKey=JSON.stringify([user.email,user.role,user.branch,term]);
       const cached=clientSearchCache.get(cacheKey);
       const patients=collection(db,'patients');
-      const prefixQuery=(field,value,count)=>getDocs(query(patients,...scope,
-        where(field,'>=',value),where(field,'<=',value+'\uf8ff'),limit(count)));
+      const prefixQuery=(field,value,count)=>sharedRead(['appointment-patient-prefix',field,value,count],()=>getDocs(query(patients,...scope,
+        where(field,'>=',value),where(field,'<=',value+'\uf8ff'),limit(count))));
       const normalized=normalizePatientName(term);
       const hasCachedResults=cached&&cached.expires>Date.now();
       const snapshots=hasCachedResults?[]:/^\d{10}$/.test(term)
-        ? [await getDocs(query(patients,...scope,where('mobile','==',term),limit(10)))]
+        ? [await sharedRead(['appointment-patient-mobile',term,10],()=>getDocs(query(patients,...scope,where('mobile','==',term),limit(10))))]
         : [await prefixQuery('nameSearch',normalized,10)];
       const matches=hasCachedResults?cached.matches:new Map(snapshots.flatMap(snapshot=>snapshot.docs.map(item=>[item.id,item])));
       if(!hasCachedResults&&!/^\d+$/.test(term)&&matches.size<10){
