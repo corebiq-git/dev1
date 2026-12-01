@@ -81,7 +81,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 call.href = `tel:+${contact.phoneDigits}`;
                 call.setAttribute('aria-label', `Call ${contact.name}`);
                 call.title = 'Call';
-                call.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">call</span>';
+                call.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.7 3.03a2 2 0 0 1-.45 2.11L8.09 10.13a16 16 0 0 0 5.78 5.78l1.27-1.27a2 2 0 0 1 2.11-.45l3.03.7A2 2 0 0 1 22 16.92z"/></svg>';
                 actions.appendChild(call);
 
                 const whatsapp = document.createElement('a');
@@ -91,7 +91,7 @@ import { auth, db } from '../../../js/firebase-config.js';
                 whatsapp.rel = 'noopener noreferrer';
                 whatsapp.setAttribute('aria-label', `WhatsApp ${contact.name}`);
                 whatsapp.title = 'WhatsApp';
-                whatsapp.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">chat</span>';
+                whatsapp.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>';
                 actions.appendChild(whatsapp);
             }
             row.appendChild(actions);
