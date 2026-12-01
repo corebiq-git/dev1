@@ -20,6 +20,11 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     const branchInput = document.getElementById('editUserBranch');
     const saveButton = document.getElementById('saveUserBtn');
     const message = document.getElementById('userMsg');
+    const editor = document.getElementById('userEditor');
+    const closeEditor = () => { if (!saveButton.disabled) { window.clearUserForm(); editor.close(); } };
+    document.getElementById('addUserPopup').onclick = () => { if (!saveButton.disabled) { window.clearUserForm(); if (!editor.open) editor.showModal(); } };
+    document.getElementById('closeUserPopup').onclick = closeEditor;
+    editor.addEventListener('cancel', event => { event.preventDefault(); closeEditor(); });
 
     function escapeHtml(value) {
         return String(value).replace(/[&<>"']/g, character => ({
@@ -133,7 +138,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
         saveButton.textContent = 'Save Changes';
         window.toggleBranchInput();
         showMessage('');
-        document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+        if (!editor.open) editor.showModal();
     };
 
     async function saveUser() {
@@ -176,6 +181,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
                 successMessage = `Successfully created ${email}.`;
             }
             window.clearUserForm();
+            editor.close();
             showMessage(successMessage);
             await window.loadUsers();
         } catch (error) {
@@ -210,7 +216,7 @@ if (!window.currentUser || window.currentUser.role !== 'admin') {
     });
     roleInput.addEventListener('change', window.toggleBranchInput);
     saveButton.addEventListener('click', saveUser);
-    document.getElementById('clearUserBtn').addEventListener('click', window.clearUserForm);
+    document.getElementById('clearUserBtn').addEventListener('click', closeEditor);
 
     window.toggleBranchInput();
     loadBranchOptions().then(()=>window.loadUsers());
