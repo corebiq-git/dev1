@@ -1,5 +1,5 @@
 import { formatDisplayDate } from '../../js/date-utils.js';
-import { readBranches, readEmployees } from '../../js/firebase-reads.js';
+import { readBranches, readEmployees, sharedRead } from '../../js/firebase-reads.js';
 import { normalizePatientName } from '../../js/patient-search.mjs';
 import { db } from '../../js/firebase-config.js';
 import { reserveNextDocumentIds } from '../../js/document-ids.js';
@@ -8,18 +8,8 @@ import { doc, getDoc, collection, getDocs, query, where, runTransaction, setDoc 
 
 
 // Share concurrent reads only; never retain stale financial or patient snapshots.
-const dashboardSharedReads = new Map();
 function sharedDashboardRead(key, loader) {
-    const user = window.currentUser;
-    const uid = window.firebaseAuth?.currentUser?.uid || user?.uid || user?.id;
-    if (!uid) return loader();
-    const scopedKey = JSON.stringify([uid, user.role, user.branch, key]);
-    if (dashboardSharedReads.has(scopedKey)) return dashboardSharedReads.get(scopedKey);
-    const pending = Promise.resolve().then(loader);
-    dashboardSharedReads.set(scopedKey, pending);
-    const release = () => { if (dashboardSharedReads.get(scopedKey) === pending) dashboardSharedReads.delete(scopedKey); };
-    pending.then(release, release);
-    return pending;
+    return sharedRead(['dashboard', key], loader);
 }
 
 window.selectedDashboardDate = window.getLocalDateString();
