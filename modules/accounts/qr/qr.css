@@ -92,3 +92,13 @@
 #upi-qr-module .qr-saved-panel h3{font-size:15px;margin:0 0 12px;color:#334155}
 
 #upi-qr-module .qr-add-row:empty{display:none}
+
+/* Compact QR entry and export controls. */
+#upi-qr-module .qr-form-footer{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin-top:12px}
+#upi-qr-module .qr-form-footer button{margin:0!important;width:100%;min-width:0;border-radius:2px!important;min-height:44px;padding:8px!important}
+#upi-qr-module #qrActionButtons{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px}
+#upi-qr-module #qrActionButtons button{grid-column:span 2!important;width:100%;min-width:0;padding:6px!important;border-radius:2px!important;font-size:12px!important;min-height:44px;box-shadow:none!important}
+#upi-qr-module #qrActionButtons .qr-close,#upi-qr-module #qrActionButtons .qr-save{grid-column:span 3!important}
+#upi-qr-module .qr-preview-container{min-height:0;padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+#upi-qr-module #compositeCanvas{box-shadow:none;border-radius:4px;max-width:320px!important;height:auto}
+@media(max-width:760px){#upi-qr-module #qrEditor:not([hidden]){display:block!important;position:fixed;inset:0;z-index:10000;overflow:auto;background:#fff;padding:12px 12px max(20px,env(safe-area-inset-bottom));box-sizing:border-box}#upi-qr-module #qrEditor .modern-card{border-radius:4px;box-shadow:none;padding:14px;margin-bottom:12px}#upi-qr-module #qrEditor .input-wrapper{margin-bottom:10px}}
