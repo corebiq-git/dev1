@@ -435,3 +435,5 @@
  #attendance-module #monthTable{min-width:0;width:max-content}
 }
 #attendance-module button[onclick*="openLeaveModal"],#attendance-module button[onclick*="openBulk"]{background:#EEF0F4!important;color:#0B1F4B!important;border:1px solid #DCE3ED!important;box-shadow:none!important}
+
+#attendance-module .attendance-view-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
