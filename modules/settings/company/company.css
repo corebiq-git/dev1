@@ -141,3 +141,14 @@
             #company-module .company-toolbar-actions { width: 100%; }
             #company-module .company-toolbar-actions .company-button { flex: 1; }
         }
+
+#company-module .company-toolbar{display:none!important}
+#editCompanyBtn[hidden]{display:none!important}
+#company-module .form-card{padding:0!important;border-radius:12px;box-shadow:none}
+#company-module .company-form-section{border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid #e5e7eb!important;padding:18px 16px}
+#company-module .readonly-input:not(.editable){border:0!important;background:transparent!important;box-shadow:none!important;padding:2px 0!important;min-height:28px;color:#334155;opacity:1;-webkit-text-fill-color:#334155}
+#company-module select.readonly-input:not(.editable){appearance:none}
+#company-module .form-label{margin-left:0;color:#64748b}
+#company-module .company-button{border-radius:8px;box-shadow:none}
+#company-module .company-form-footer[hidden]{display:none!important}
+@media(max-width:600px){#company-module:not(.company-editing) .input-group{gap:10px}}
